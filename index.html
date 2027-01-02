@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d0f12">
+<title>25:00 - Tập trung</title>
+<style>
+  :root {
+    --bg: #0d0f12;
+    --surface: #151920;
+    --surface-2: #1c212b;
+    --border: #252c38;
+    --text: #edf1f7;
+    --muted: #8a94a6;
+    --accent: #e87a5d;
+    --accent-soft: rgba(232, 122, 93, 0.14);
+    --danger: #e55353;
+    --success: #4ead8b;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  body[data-mode="short"] {
+    --accent: #4ead8b;
+    --accent-soft: rgba(78, 173, 139, 0.14);
+  }
+
+  body[data-mode="long"] {
+    --accent: #6b9be2;
+    --accent-soft: rgba(107, 155, 226, 0.14);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.1s ease, opacity 0.18s ease;
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .app {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 18px 16px 36px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+
+  .brand h1 {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .stats-pill {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .stats-pill strong {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .card-title h2 {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.01em;
+  }
+
+  .muted {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  /* Timer */
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .mode-tab {
+    padding: 9px 8px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .mode-tab.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .clock-wrap {
+    position: relative;
+    width: 260px;
+    height: 260px;
+    margin: 4px auto 18px;
+    display: grid;
+    place-items: center;
+  }
+
+  .ring-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .ring-track {
+    fill: none;
+    stroke: var(--surface-2);
+    stroke-width: 7;
+  }
+
+  .ring-progress {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 7;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.25s linear, stroke 0.25s ease;
+  }
+
+  .clock-inner {
+    text-align: center;
+    z-index: 1;
+  }
+
+  .mode-badge {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .time-display {
+    font-size: 3.4rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+  }
+
+  .cycle-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .cycle-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .cycle-dot.done {
+    background: var(--accent);
+  }
+
+  .cycle-dot.current {
+    background: var(--accent);
+    transform: scale(1.25);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .timer-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .btn:hover {
+    border-color: #364152;
+    background: #222936;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0d0f12;
+    font-weight: 600;
+    min-width: 128px;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    filter: brightness(1.08);
+  }
+
+  .btn-sm {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 0.8rem;
+  }
+
+  .btn.active-toggle {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .utility-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .durations-box {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .dur-field label {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+    text-align: center;
+  }
+
+  .dur-field input {
+    width: 100%;
+    text-align: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 6px;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status-msg {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+    min-height: 1.2em;
+  }
+
+  /* Audio Mixer */
+  .audio-channel {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+  }
+
+  .audio-channel:last-of-type {
+    margin-bottom: 0;
+  }
+
+  .ch-toggle {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  .ch-toggle.on {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .ch-main {
+    min-width: 0;
+  }
+
+  .ch-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.83rem;
+    margin-bottom: 4px;
+  }
+
+  .ch-vol {
+    font-size: 0.76rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+  }
+
+  .ext-section {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .ext-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .text-input {
+    flex: 1;
+    min-width: 0;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 0.85rem;
+  }
+
+  .text-input::placeholder {
+    color: #5c6677;
+  }
+
+  .ext-player {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .ext-player[hidden] {
+    display: none;
+  }
+
+  .ext-audio-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ext-iframe-wrap {
+    margin-top: 6px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #000;
+  }
+
+  .ext-iframe-wrap iframe {
+    width: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .ext-note {
+    margin-top: 8px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* To-do */
+  .todo-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .todo-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+
+  .todo-check {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .todo-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.87rem;
+    word-break: break-word;
+  }
+
+  .todo-item.done .todo-text {
+    text-decoration: line-through;
+    color: var(--muted);
+  }
+
+  .todo-del {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 1.1rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .todo-del:hover {
+    color: var(--danger);
+    background: rgba(229, 83, 83, 0.12);
+  }
+
+  .todo-empty {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    padding: 12px 0 4px;
+  }
+
+  .hidden-media {
+    position: fixed;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    left: -9999px;
+  }
+
+  @media (max-width: 820px) {
+    .layout {
+      grid-template-columns: 1fr;
+    }
+
+    .clock-wrap {
+      width: 236px;
+      height: 236px;
+    }
+
+    .time-display {
+      font-size: 3rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .app {
+      padding: 12px 12px 28px;
+    }
+
+    .card {
+      padding: 16px;
+    }
+
+    .topbar {
+      margin-bottom: 12px;
+    }
+
+    .stats-pill {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .btn-primary {
+      width: 100%;
+    }
+
+    .timer-controls {
+      gap: 8px;
+    }
+  }
+</style>
+</head>
+<body data-mode="focus">
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <h1>Pomodoro Focus</h1>
+    </div>
+    <div class="stats-pill" aria-label="Thống kê hôm nay">
+      <span>Hôm nay: <strong id="statSessions">0</strong> phiên</span>
+      <span><strong id="statMinutes">0</strong> phút học</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Timer Card -->
+    <section class="card" aria-label="Bộ đếm Pomodoro">
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-mode="focus" role="tab" aria-selected="true">Tập trung</button>
+        <button class="mode-tab" data-mode="short" role="tab" aria-selected="false">Nghỉ ngắn</button>
+        <button class="mode-tab" data-mode="long" role="tab" aria-selected="false">Nghỉ dài</button>
+      </div>
+
+      <div class="clock-wrap">
+        <svg class="ring-svg" viewBox="0 0 260 260" aria-hidden="true">
+          <circle class="ring-track" cx="130" cy="130" r="118"></circle>
+          <circle class="ring-progress" id="ringProgress" cx="130" cy="130" r="118"></circle>
+        </svg>
+        <div class="clock-inner">
+          <div class="mode-badge" id="modeBadge">Tập trung</div>
+          <div class="time-display" id="timeDisplay">25:00</div>
+          <div class="cycle-dots" id="cycleDots" title="Chu kỳ trước khi nghỉ dài"></div>
+        </div>
+      </div>
+
+      <div class="timer-controls">
+        <button class="btn btn-primary" id="startPauseBtn">Bắt đầu</button>
+        <button class="btn" id="resetBtn">Đặt lại</button>
+        <button class="btn" id="skipBtn">Bỏ qua</button>
+      </div>
+
+      <div class="utility-row">
+        <button class="btn btn-sm" id="pipBtn">Cửa sổ nổi (PiP)</button>
+        <button class="btn btn-sm" id="wakeLockBtn">Giữ sáng màn hình</button>
+        <button class="btn btn-sm" id="notifBtn">Bật thông báo</button>
+      </div>
+
+      <div class="durations-box">
+        <div class="dur-field">
+          <label for="durFocus">Tập trung (phút)</label>
+          <input id="durFocus" type="number" min="1" max="180" value="25">
+        </div>
+        <div class="dur-field">
+          <label for="durShort">Nghỉ ngắn (phút)</label>
+          <input id="durShort" type="number" min="1" max="60" value="5">
+        </div>
+        <div class="dur-field">
+          <label for="durLong">Nghỉ dài (phút)</label>
+          <input id="durLong" type="number" min="1" max="90" value="15">
+        </div>
+      </div>
+
+      <div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- Right Column -->
+    <div class="stack">
+      <!-- Audio Card -->
+      <section class="card" aria-label="Âm thanh nền">
+        <div class="card-title">
+          <h2>Âm thanh nền (Offline &amp; Link)</h2>
+          <span class="muted">Web Audio API</span>
+        </div>
+
+        <div class="audio-channel">
+          <button class="ch-toggle" id="rainToggle" aria-label="Bật hoặc tắt tiếng mưa">🌧</button>
+          <div class="ch-main">
+            <div class="ch-label-row">
+              <span>Tiếng mưa rơi (Pink Noise)</span>
+              <span class="ch-vol" id="rainVolText">45%</span>
+            </div>
+            <input type="range" id="rainVol" min="0" max="100" value="45" aria-label="Âm lượng tiếng mưa">
+          </div>
+          <span class="muted" id="rainState">Tắt</span>
+        </div>
+
+        <div class="audio-channel">
+          <button class="ch-toggle" id="brownToggle" aria-label="Bật hoặc tắt tiếng ồn nâu">〰</button>
+          <div class="ch-main">
+            <div class="ch-label-row">
+              <span>Tiếng ồn nâu (Brown Noise)</span>
+              <span class="ch-vol" id="brownVolText">40%</span>
+            </div>
+            <input type="range" id="brownVol" min="0" max="100" value="40" aria-label="Âm lượng tiếng ồn nâu">
+          </div>
+          <span class="muted" id="brownState">Tắt</span>
+        </div>
+
+        <div class="audio-channel">
+          <button class="ch-toggle on" id="chimeToggle" aria-label="Bật hoặc tắt chuông báo">🔔</button>
+          <div class="ch-main">
+            <div class="ch-label-row">
+              <span>Chuông báo hết giờ</span>
+              <span class="ch-vol" id="chimeVolText">70%</span>
+            </div>
+            <input type="range" id="chimeVol" min="0" max="100" value="70" aria-label="Âm lượng chuông báo">
+          </div>
+          <button class="btn btn-sm" id="testChimeBtn">Thử</button>
+        </div>
+
+        <div class="ext-section">
+          <div class="ch-label-row">
+            <span style="font-weight: 500;">Link ngoài (.mp3, .m4a, .wav, YouTube, SoundCloud)</span>
+          </div>
+          <form class="ext-form" id="extForm">
+            <input class="text-input" id="extUrlInput" type="url" placeholder="Dán link nhạc hoặc stream..." autocomplete="off">
+            <button class="btn btn-sm" type="submit">Phát</button>
+            <button class="btn btn-sm" type="button" id="extClearBtn">Xóa</button>
+          </form>
+
+          <div class="ext-player" id="extAudioBox" hidden>
+            <div class="ext-audio-row">
+              <button class="btn btn-sm" id="extPlayPauseBtn" type="button">Phát</button>
+              <input type="range" id="extVol" min="0" max="100" value="60" aria-label="Âm lượng link ngoài">
+              <span class="ch-vol" id="extVolText">60%</span>
+            </div>
+            <div class="ext-note" id="extAudioStatus"></div>
+          </div>
+
+          <div class="ext-player" id="extIframeBox" hidden>
+            <div class="ext-iframe-wrap" id="extIframeWrap"></div>
+            <div class="ext-note">Lưu ý: Trình duyệt có thể tạm dừng iframe YouTube/SoundCloud khi tắt màn hình hoặc rời tab, và âm lượng cần chỉnh trực tiếp trong trình phát nhúng.</div>
+          </div>
+
+          <audio id="extAudio" loop preload="none" playsinline></audio>
+        </div>
+      </section>
+
+      <!-- Mini To-do Card -->
+      <section class="card" aria-label="Việc cần làm">
+        <div class="card-title">
+          <h2>Việc cần làm phiên này</h2>
+          <span class="muted" id="todoCount">0/0</span>
+        </div>
+
+        <form class="todo-form" id="todoForm">
+          <input class="text-input" id="todoInput" type="text" placeholder="Thêm việc cần hoàn thành..." maxlength="120" autocomplete="off">
+          <button class="btn btn-sm" type="submit">Thêm</button>
+        </form>
+
+        <ul class="todo-list" id="todoList"></ul>
+        <div class="todo-empty" id="todoEmpty">Chưa có việc nào. Thêm 1 mục tiêu ngắn cho phiên này.</div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- Hidden elements for Canvas/Video PiP fallback -->
+<canvas id="pipCanvas" width="380" height="214" class="hidden-media"></canvas>
+<video id="pipVideo" muted playsinline autoplay class="hidden-media"></video>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'pomo_audio_app_v1';
+  const RING_RADIUS = 118;
+  const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+  const MODE_LABELS = {
+    focus: 'Tập trung',
+    short: 'Nghỉ ngắn',
+    long: 'Nghỉ dài'
+  };
+
+  const MODE_COLORS = {
+    focus: '#e87a5d',
+    short: '#4ead8b',
+    long: '#6b9be2'
+  };
+
+  function todayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function defaultState() {
+    return {
+      mode: 'focus',
+      durations: { focus: 25, short: 5, long: 15 },
+      cyclesDone: 0, // 0..3 within current set of 4 focus sessions
+      isRunning: false,
+      endTime: null,
+      remainingMs: 25 * 60 * 1000,
+      audio: {
+        rainOn: false,
+        rainVol: 45,
+        brownOn: false,
+        brownVol: 40,
+        chimeOn: true,
+        chimeVol: 70,
+        extUrl: '',
+        extVol: 60
+      },
+      todos: [],
+      stats: {
+        date: todayKey(),
+        sessions: 0,
+        minutes: 0
+      }
+    };
+  }
+
+  function loadState() {
+    const base = defaultState();
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return base;
+      const saved = JSON.parse(raw);
+      const merged = {
+        ...base,
+        ...saved,
+        durations: { ...base.durations, ...(saved.durations || {}) },
+        audio: { ...base.audio, ...(saved.audio || {}) },
+        stats: { ...base.stats, ...(saved.stats || {}) },
+        todos: Array.isArray(saved.todos) ? saved.todos : []
+      };
+      if (merged.stats.date !== todayKey()) {
+        merged.stats = { date: todayKey(), sessions: 0, minutes: 0 };
+      }
+      if (!MODE_LABELS[merged.mode]) merged.mode = 'focus';
+      return merged;
+    } catch {
+      return base;
+    }
+  }
+
+  const state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  // DOM references
+  const $ = (id) => document.getElementById(id);
+  const ringProgress = $('ringProgress');
+  const modeBadge = $('modeBadge');
+  const timeDisplay = $('timeDisplay');
+  const cycleDots = $('cycleDots');
+  const startPauseBtn = $('startPauseBtn');
+  const resetBtn = $('resetBtn');
+  const skipBtn = $('skipBtn');
+  const pipBtn = $('pipBtn');
+  const wakeLockBtn = $('wakeLockBtn');
+  const notifBtn = $('notifBtn');
+  const durFocus = $('durFocus');
+  const durShort = $('durShort');
+  const durLong = $('durLong');
+  const statusMsg = $('statusMsg');
+  const statSessions = $('statSessions');
+  const statMinutes = $('statMinutes');
+  const modeTabs = Array.from(document.querySelectorAll('.mode-tab'));
+
+  const rainToggle = $('rainToggle');
+  const rainVol = $('rainVol');
+  const rainVolText = $('rainVolText');
+  const rainState = $('rainState');
+  const brownToggle = $('brownToggle');
+  const brownVol = $('brownVol');
+  const brownVolText = $('brownVolText');
+  const brownState = $('brownState');
+  const chimeToggle = $('chimeToggle');
+  const chimeVol = $('chimeVol');
+  const chimeVolText = $('chimeVolText');
+  const testChimeBtn = $('testChimeBtn');
+
+  const extForm = $('extForm');
+  const extUrlInput = $('extUrlInput');
+  const extClearBtn = $('extClearBtn');
+  const extAudioBox = $('extAudioBox');
+  const extAudio = $('extAudio');
+  const extPlayPauseBtn = $('extPlayPauseBtn');
+  const extVol = $('extVol');
+  const extVolText = $('extVolText');
+  const extAudioStatus = $('extAudioStatus');
+  const extIframeBox = $('extIframeBox');
+  const extIframeWrap = $('extIframeWrap');
+
+  const todoForm = $('todoForm');
+  const todoInput = $('todoInput');
+  const todoList = $('todoList');
+  const todoEmpty = $('todoEmpty');
+  const todoCount = $('todoCount');
+
+  const pipCanvas = $('pipCanvas');
+  const pipVideo = $('pipVideo');
+  const pipCtx = pipCanvas.getContext('2d');
+
+  ringProgress.style.strokeDasharray = `${RING_CIRCUMFERENCE} ${RING_CIRCUMFERENCE}`;
+
+  let statusTimer = null;
+  function showStatus(msg) {
+    statusMsg.textContent = msg;
+    if (statusTimer) clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => {
+      if (statusMsg.textContent === msg) statusMsg.textContent = '';
+    }, 3500);
+  }
+
+  function ensureTodayStats() {
+    const tk = todayKey();
+    if (state.stats.date !== tk) {
+      state.stats = { date: tk, sessions: 0, minutes: 0 };
+      saveState();
+    }
+  }
+
+  function formatTime(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function currentDurationMs(mode = state.mode) {
+    const mins = Math.max(1, Number(state.durations[mode]) || 1);
+    return mins * 60 * 1000;
+  }
+
+  function getRemainingMs() {
+    if (state.isRunning && state.endTime !== null) {
+      return Math.max(0, state.endTime - Date.now());
+    }
+    return Math.max(0, state.remainingMs);
+  }
+
+  // ===== Web Audio API Engine =====
+  let audioCtx = null;
+  let rainNode = null;
+  let rainGain = null;
+  let brownNode = null;
+  let brownGain = null;
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) {
+        showStatus('Trình duyệt không hỗ trợ Web Audio API.');
+        return null;
+      }
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function createPinkNoiseBuffer(ctx) {
+    const sampleRate = ctx.sampleRate;
+    const length = sampleRate * 2;
+    const buffer = ctx.createBuffer(2, length, sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const out = buffer.getChannelData(ch);
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
+        b6 = white * 0.115926;
+      }
+    }
+    return buffer;
+  }
+
+  function createBrownNoiseBuffer(ctx) {
+    const sampleRate = ctx.sampleRate;
+    const length = sampleRate * 2;
+    const buffer = ctx.createBuffer(2, length, sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const out = buffer.getChannelData(ch);
+      let lastOut = 0;
+      for (let i = 0; i < length; i++) {
+        const white = Math.random() * 2 - 1;
+        lastOut = (lastOut + 0.02 * white) / 1.02;
+        out[i] = lastOut * 2.8;
+      }
+    }
+    return buffer;
+  }
+
+  function applyRainAudio() {
+    const vol = Math.max(0, Math.min(1, state.audio.rainVol / 100));
+    if (state.audio.rainOn) {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      if (!rainNode) {
+        const src = ctx.createBufferSource();
+        src.buffer = createPinkNoiseBuffer(ctx);
+        src.loop = true;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 950;
+        filter.Q.value = 0.7;
+
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start();
+
+        rainNode = src;
+        rainGain = gain;
+      }
+      rainGain.gain.setTargetAtTime(vol * 0.9, ctx.currentTime, 0.08);
+    } else if (rainGain && audioCtx) {
+      rainGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+    }
+  }
+
+  function applyBrownAudio() {
+    const vol = Math.max(0, Math.min(1, state.audio.brownVol / 100));
+    if (state.audio.brownOn) {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      if (!brownNode) {
+        const src = ctx.createBufferSource();
+        src.buffer = createBrownNoiseBuffer(ctx);
+        src.loop = true;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 600;
+        filter.Q.value = 0.5;
+
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start();
+
+        brownNode = src;
+        brownGain = gain;
+      }
+      brownGain.gain.setTargetAtTime(vol * 0.85, ctx.currentTime, 0.08);
+    } else if (brownGain && audioCtx) {
+      brownGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+    }
+  }
+
+  function playChime(force = false) {
+    if (!force && !state.audio.chimeOn) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const baseGain = Math.max(0.001, (state.audio.chimeVol / 100) * 0.28);
+    const now = ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99]; // C5 - E5 - G5
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.16);
+      gain.gain.setValueAtTime(0.0001, now + i * 0.16);
+      gain.gain.exponentialRampToValueAtTime(baseGain, now + i * 0.16 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.16 + 1.15);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.16);
+      osc.stop(now + i * 0.16 + 1.2);
+    });
+  }
+
+  function renderAudioUI() {
+    rainToggle.classList.toggle('on', state.audio.rainOn);
+    rainVol.value = state.audio.rainVol;
+    rainVolText.textContent = `${state.audio.rainVol}%`;
+    rainState.textContent = state.audio.rainOn ? 'Bật' : 'Tắt';
+
+    brownToggle.classList.toggle('on', state.audio.brownOn);
+    brownVol.value = state.audio.brownVol;
+    brownVolText.textContent = `${state.audio.brownVol}%`;
+    brownState.textContent = state.audio.brownOn ? 'Bật' : 'Tắt';
+
+    chimeToggle.classList.toggle('on', state.audio.chimeOn);
+    chimeVol.value = state.audio.chimeVol;
+    chimeVolText.textContent = `${state.audio.chimeVol}%`;
+
+    extVol.value = state.audio.extVol;
+    extVolText.textContent = `${state.audio.extVol}%`;
+    extAudio.volume = Math.max(0, Math.min(1, state.audio.extVol / 100));
+  }
+
+  rainToggle.addEventListener('click', () => {
+    state.audio.rainOn = !state.audio.rainOn;
+    saveState();
+    applyRainAudio();
+    renderAudioUI();
+  });
+
+  rainVol.addEventListener('input', () => {
+    state.audio.rainVol = Number(rainVol.value);
+    saveState();
+    if (rainGain && audioCtx && state.audio.rainOn) {
+      rainGain.gain.setTargetAtTime((state.audio.rainVol / 100) * 0.9, audioCtx.currentTime, 0.05);
+    }
+    rainVolText.textContent = `${state.audio.rainVol}%`;
+  });
+
+  brownToggle.addEventListener('click', () => {
+    state.audio.brownOn = !state.audio.brownOn;
+    saveState();
+    applyBrownAudio();
+    renderAudioUI();
+  });
+
+  brownVol.addEventListener('input', () => {
+    state.audio.brownVol = Number(brownVol.value);
+    saveState();
+    if (brownGain && audioCtx && state.audio.brownOn) {
+      brownGain.gain.setTargetAtTime((state.audio.brownVol / 100) * 0.85, audioCtx.currentTime, 0.05);
+    }
+    brownVolText.textContent = `${state.audio.brownVol}%`;
+  });
+
+  chimeToggle.addEventListener('click', () => {
+    state.audio.chimeOn = !state.audio.chimeOn;
+    saveState();
+    renderAudioUI();
+  });
+
+  chimeVol.addEventListener('input', () => {
+    state.audio.chimeVol = Number(chimeVol.value);
+    saveState();
+    chimeVolText.textContent = `${state.audio.chimeVol}%`;
+  });
+
+  testChimeBtn.addEventListener('click', () => {
+    playChime(true);
+  });
+
+  // ===== External URL Player =====
+  function parseYouTubeEmbed(url) {
+    try {
+      const u = new URL(url);
+      const host = u.hostname.replace(/^www\./, '');
+      let id = '';
+      if (host === 'youtu.be') {
+        id = u.pathname.slice(1).split('/')[0];
+      } else if (host.endsWith('youtube.com')) {
+        if (u.pathname === '/watch') id = u.searchParams.get('v') || '';
+        else if (u.pathname.startsWith('/embed/')) id = u.pathname.split('/')[2] || '';
+        else if (u.pathname.startsWith('/live/')) id = u.pathname.split('/')[2] || '';
+        else if (u.pathname.startsWith('/shorts/')) id = u.pathname.split('/')[2] || '';
+      }
+      if (id && /^[a-zA-Z0-9_-]{6,20}$/.test(id)) {
+        return `https://www.youtube.com/embed/${id}?rel=0`;
+      }
+      const list = u.searchParams.get('list');
+      if (host.endsWith('youtube.com') && list) {
+        return `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(list)}`;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  function isSoundCloudUrl(url) {
+    try {
+      const host = new URL(url).hostname.replace(/^www\./, '');
+      return host === 'soundcloud.com' || host.endsWith('.soundcloud.com');
+    } catch {
+      return false;
+    }
+  }
+
+  function loadExternalUrl(url, autoPlay = false) {
+    const clean = (url || '').trim();
+    extAudio.pause();
+    extIframeWrap.innerHTML = '';
+    extAudioBox.hidden = true;
+    extIframeBox.hidden = true;
+    extAudioStatus.textContent = '';
+
+    if (!clean) {
+      extAudio.removeAttribute('src');
+      return;
+    }
+
+    const ytEmbed = parseYouTubeEmbed(clean);
+    if (ytEmbed) {
+      const iframe = document.createElement('iframe');
+      iframe.src = ytEmbed;
+      iframe.height = '185';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.title = 'YouTube Player';
+      extIframeWrap.appendChild(iframe);
+      extIframeBox.hidden = false;
+      return;
+    }
+
+    if (isSoundCloudUrl(clean)) {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(clean)}&color=%23e87a5d&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false`;
+      iframe.height = '166';
+      iframe.allow = 'autoplay';
+      iframe.title = 'SoundCloud Player';
+      extIframeWrap.appendChild(iframe);
+      extIframeBox.hidden = false;
+      return;
+    }
+
+    extAudio.src = clean;
+    extAudio.volume = Math.max(0, Math.min(1, state.audio.extVol / 100));
+    extAudioBox.hidden = false;
+    extPlayPauseBtn.textContent = 'Phát';
+    extAudioStatus.textContent = 'Sẵn sàng phát âm thanh trực tiếp.';
+    if (autoPlay) {
+      extAudio.play().then(() => {
+        extPlayPauseBtn.textContent = 'Tạm dừng';
+        extAudioStatus.textContent = 'Đang phát lặp lại.';
+      }).catch(() => {
+        extAudioStatus.textContent = 'Không thể tự phát. Bấm "Phát" hoặc kiểm tra lại URL/CORS.';
+      });
+    }
+  }
+
+  extForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const url = extUrlInput.value.trim();
+    if (!url) return;
+    state.audio.extUrl = url;
+    saveState();
+    loadExternalUrl(url, true);
+  });
+
+  extClearBtn.addEventListener('click', () => {
+    extUrlInput.value = '';
+    state.audio.extUrl = '';
+    saveState();
+    loadExternalUrl('', false);
+  });
+
+  extPlayPauseBtn.addEventListener('click', () => {
+    ensureAudioCtx();
+    if (extAudio.paused) {
+      extAudio.play().then(() => {
+        extPlayPauseBtn.textContent = 'Tạm dừng';
+        extAudioStatus.textContent = 'Đang phát lặp lại.';
+      }).catch(() => {
+        extAudioStatus.textContent = 'Không phát được link này (lỗi CORS hoặc định dạng).';
+      });
+    } else {
+      extAudio.pause();
+      extPlayPauseBtn.textContent = 'Phát';
+      extAudioStatus.textContent = 'Đã tạm dừng.';
+    }
+  });
+
+  extVol.addEventListener('input', () => {
+    state.audio.extVol = Number(extVol.value);
+    extAudio.volume = Math.max(0, Math.min(1, state.audio.extVol / 100));
+    extVolText.textContent = `${state.audio.extVol}%`;
+    saveState();
+  });
+
+  extAudio.addEventListener('error', () => {
+    if (extAudio.getAttribute('src')) {
+      extPlayPauseBtn.textContent = 'Phát';
+      extAudioStatus.textContent = 'Không tải được âm thanh từ đường dẫn này.';
+    }
+  });
+
+  // ===== MediaSession & Wake Lock =====
+  function setupMediaSessionHandlers() {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.setActionHandler('play', () => {
+        if (!state.isRunning) startTimer();
+      });
+      navigator.mediaSession.setActionHandler('pause', () => {
+        if (state.isRunning) pauseTimer();
+      });
+    } catch {
+      // Unsupported handlers
+    }
+  }
+
+  function updateMediaSession(remMs) {
+    if (!('mediaSession' in navigator)) return;
+    const label = MODE_LABELS[state.mode];
+    const timeStr = formatTime(remMs);
+    const statusStr = state.isRunning ? `Đang chạy · ${timeStr}` : `Tạm dừng · ${timeStr}`;
+    try {
+      if (typeof MediaMetadata !== 'undefined') {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: `${timeStr} - ${label}`,
+          artist: 'Pomodoro Focus',
+          album: statusStr
+        });
+      }
+      navigator.mediaSession.playbackState = state.isRunning ? 'playing' : 'paused';
+    } catch {
+      // Ignore metadata errors
+    }
+  }
+
+  let wakeLock = null;
+  let wakeLockDesired = false;
+
+  async function requestWakeLock() {
+    if (!('wakeLock' in navigator)) {
+      showStatus('Trình duyệt không hỗ trợ giữ sáng màn hình (Wake Lock).');
+      return;
+    }
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLockBtn.classList.add('active-toggle');
+      wakeLockBtn.textContent = 'Đang giữ sáng';
+      wakeLock.addEventListener('release', () => {
+        wakeLock = null;
+        if (!wakeLockDesired) {
+          wakeLockBtn.classList.remove('active-toggle');
+          wakeLockBtn.textContent = 'Giữ sáng màn hình';
+        }
+      });
+    } catch {
+      wakeLockDesired = false;
+      wakeLockBtn.classList.remove('active-toggle');
+      wakeLockBtn.textContent = 'Giữ sáng màn hình';
+      showStatus('Không thể bật giữ sáng màn hình lúc này.');
+    }
+  }
+
+  wakeLockBtn.addEventListener('click', async () => {
+    if (wakeLockDesired || wakeLock) {
+      wakeLockDesired = false;
+      if (wakeLock) {
+        await wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+      wakeLockBtn.classList.remove('active-toggle');
+      wakeLockBtn.textContent = 'Giữ sáng màn hình';
+      showStatus('Đã tắt giữ sáng màn hình.');
+    } else {
+      wakeLockDesired = true;
+      await requestWakeLock();
+    }
+  });
+
+  // ===== Notifications =====
+  function updateNotifBtn() {
+    if (!('Notification' in window)) {
+      notifBtn.textContent = 'Không hỗ trợ TB';
+      notifBtn.disabled = true;
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      notifBtn.textContent = 'Thông báo: Bật';
+      notifBtn.classList.add('active-toggle');
+    } else if (Notification.permission === 'denied') {
+      notifBtn.textContent = 'Thông báo: Bị chặn';
+      notifBtn.classList.remove('active-toggle');
+    } else {
+      notifBtn.textContent = 'Bật thông báo';
+      notifBtn.classList.remove('active-toggle');
+    }
+  }
+
+  notifBtn.addEventListener('click', async () => {
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'default') {
+      await Notification.requestPermission();
+    }
+    updateNotifBtn();
+  });
+
+  function sendNotification(title, body) {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        new Notification(title, { body });
+      } catch {
+        // Ignore on mobile contexts requiring ServiceWorker
+      }
+    }
+  }
+
+  // ===== Picture-in-Picture (Document PiP + Canvas Fallback) =====
+  let docPipWin = null;
+  let docPipTimeEl = null;
+  let docPipModeEl = null;
+  let docPipBtnEl = null;
+  let videoPipActive = false;
+
+  function drawPipCanvas(remMs) {
+    const w = pipCanvas.width;
+    const h = pipCanvas.height;
+    const accent = MODE_COLORS[state.mode];
+    const total = currentDurationMs();
+    const frac = Math.max(0, Math.min(1, 1 - remMs / total));
+
+    pipCtx.fillStyle = '#0d0f12';
+    pipCtx.fillRect(0, 0, w, h);
+
+    // Subtle progress bar at bottom
+    pipCtx.fillStyle = '#1f2530';
+    pipCtx.fillRect(0, h - 10, w, 10);
+    pipCtx.fillStyle = accent;
+    pipCtx.fillRect(0, h - 10, w * frac, 10);
+
+    // Mode label
+    pipCtx.fillStyle = accent;
+    pipCtx.font = '600 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    pipCtx.textAlign = 'center';
+    pipCtx.fillText(MODE_LABELS[state.mode].toUpperCase(), w / 2, 58);
+
+    // Time
+    pipCtx.fillStyle = '#edf1f7';
+    pipCtx.font = '700 74px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    pipCtx.fillText(formatTime(remMs), w / 2, 134);
+
+    // Status
+    pipCtx.fillStyle = '#8a94a6';
+    pipCtx.font = '500 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    pipCtx.fillText(state.isRunning ? 'Đang chạy' : 'Tạm dừng', w / 2, 174);
+  }
+
+  function updatePip(remMs) {
+    if (docPipWin && !docPipWin.closed) {
+      if (docPipModeEl) {
+        docPipModeEl.textContent = MODE_LABELS[state.mode];
+        docPipModeEl.style.color = MODE_COLORS[state.mode];
+      }
+      if (docPipTimeEl) docPipTimeEl.textContent = formatTime(remMs);
+      if (docPipBtnEl) {
+        docPipBtnEl.textContent = state.isRunning ? 'Tạm dừng' : 'Bắt đầu';
+        docPipBtnEl.style.background = MODE_COLORS[state.mode];
+      }
+    }
+    if (videoPipActive) {
+      drawPipCanvas(remMs);
+    }
+  }
+
+  pipVideo.addEventListener('leavepictureinpicture', () => {
+    videoPipActive = false;
+    pipBtn.classList.remove('active-toggle');
+    pipBtn.textContent = 'Cửa sổ nổi (PiP)';
+  });
+
+  pipBtn.addEventListener('click', async () => {
+    // Close if already open
+    if (docPipWin && !docPipWin.closed) {
+      docPipWin.close();
+      return;
+    }
+    if (document.pictureInPictureElement) {
+      await document.exitPictureInPicture().catch(() => {});
+      return;
+    }
+
+    // 1. Document Picture-in-Picture API
+    if ('documentPictureInPicture' in window) {
+      try {
+        docPipWin = await window.documentPictureInPicture.requestWindow({
+          width: 260,
+          height: 185
+        });
+        const d = docPipWin.document;
+        d.body.style.cssText = 'margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0d0f12;color:#edf1f7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;user-select:none;';
+
+        docPipModeEl = d.createElement('div');
+        docPipModeEl.style.cssText = 'font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;';
+
+        docPipTimeEl = d.createElement('div');
+        docPipTimeEl.style.cssText = 'font-size:48px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;';
+
+        docPipBtnEl = d.createElement('button');
+        docPipBtnEl.style.cssText = 'margin-top:4px;border:none;border-radius:8px;padding:7px 18px;font-size:13px;font-weight:600;color:#0d0f12;cursor:pointer;';
+        docPipBtnEl.addEventListener('click', () => {
+          if (state.isRunning) pauseTimer();
+          else startTimer();
+        });
+
+        d.body.append(docPipModeEl, docPipTimeEl, docPipBtnEl);
+        docPipWin.addEventListener('pagehide', () => {
+          docPipWin = null;
+          docPipTimeEl = docPipModeEl = docPipBtnEl = null;
+          pipBtn.classList.remove('active-toggle');
+          pipBtn.textContent = 'Cửa sổ nổi (PiP)';
+        });
+
+        pipBtn.classList.add('active-toggle');
+        pipBtn.textContent = 'Đóng cửa sổ nổi';
+        updatePip(getRemainingMs());
+        return;
+      } catch {
+        docPipWin = null;
+      }
+    }
+
+    // 2. Fallback: Canvas -> Video PiP
+    if (document.pictureInPictureEnabled && typeof pipCanvas.captureStream === 'function') {
+      try {
+        drawPipCanvas(getRemainingMs());
+        if (!pipVideo.srcObject) {
+          pipVideo.srcObject = pipCanvas.captureStream(2);
+        }
+        await pipVideo.play();
+        await pipVideo.requestPictureInPicture();
+        videoPipActive = true;
+        pipBtn.classList.add('active-toggle');
+        pipBtn.textContent = 'Đóng cửa sổ nổi';
+      } catch {
+        showStatus('Không mở được cửa sổ nổi PiP trên trình duyệt này.');
+      }
+    } else {
+      showStatus('Trình duyệt không hỗ trợ Picture-in-Picture.');
+    }
+  });
+
+  // ===== Timer Logic (Drift-Proof via Date.now()) =====
+  function renderCycleDots() {
+    cycleDots.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'cycle-dot';
+      if (i < state.cyclesDone) dot.classList.add('done');
+      else if (i === state.cyclesDone && state.mode === 'focus') dot.classList.add('current');
+      cycleDots.appendChild(dot);
+    }
+  }
+
+  function renderStats() {
+    ensureTodayStats();
+    statSessions.textContent = String(state.stats.sessions);
+    statMinutes.textContent = String(state.stats.minutes);
+  }
+
+  function renderTimer() {
+    const remMs = getRemainingMs();
+    const totalMs = currentDurationMs();
+    const formatted = formatTime(remMs);
+    const label = MODE_LABELS[state.mode];
+
+    document.body.dataset.mode = state.mode;
+    modeBadge.textContent = label;
+    timeDisplay.textContent = formatted;
+    document.title = `${formatted} - ${label}`;
+
+    const ratio = totalMs > 0 ? Math.max(0, Math.min(1, remMs / totalMs)) : 0;
+    ringProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - ratio));
+
+    startPauseBtn.textContent = state.isRunning ? 'Tạm dừng' : 'Bắt đầu';
+
+    modeTabs.forEach((tab) => {
+      const active = tab.dataset.mode === state.mode;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+
+    renderCycleDots();
+    updateMediaSession(remMs);
+    updatePip(remMs);
+  }
+
+  function startTimer() {
+    ensureAudioCtx();
+    if (state.audio.rainOn) applyRainAudio();
+    if (state.audio.brownOn) applyBrownAudio();
+
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().then(updateNotifBtn).catch(() => {});
+    }
+
+    const rem = getRemainingMs();
+    if (rem <= 0) {
+      state.remainingMs = currentDurationMs();
+    }
+    state.isRunning = true;
+    state.endTime = Date.now() + state.remainingMs;
+    saveState();
+    renderTimer();
+  }
+
+  function pauseTimer() {
+    state.remainingMs = getRemainingMs();
+    state.isRunning = false;
+    state.endTime = null;
+    saveState();
+    renderTimer();
+  }
+
+  function resetTimer() {
+    state.isRunning = false;
+    state.endTime = null;
+    state.remainingMs = currentDurationMs();
+    saveState();
+    renderTimer();
+  }
+
+  function switchMode(newMode, shouldSave = true) {
+    state.mode = newMode;
+    state.isRunning = false;
+    state.endTime = null;
+    state.remainingMs = currentDurationMs(newMode);
+    if (shouldSave) saveState();
+    renderTimer();
+  }
+
+  function advancePhase(completed) {
+    ensureTodayStats();
+    const prevMode = state.mode;
+
+    if (prevMode === 'focus') {
+      if (completed) {
+        state.stats.sessions += 1;
+        state.stats.minutes += Math.max(1, Number(state.durations.focus) || 25);
+        playChime(false);
+      }
+      state.cyclesDone += 1;
+      if (state.cyclesDone >= 4) {
+        state.cyclesDone = 0;
+        switchMode('long', false);
+        if (completed) {
+          sendNotification('Hoàn thành 4 phiên tập trung!', `Đến giờ nghỉ dài ${state.durations.long} phút.`);
+          showStatus('Hoàn thành 4 chu kỳ! Chuyển sang Nghỉ dài.');
+        }
+      } else {
+        switchMode('short', false);
+        if (completed) {
+          sendNotification('Hết phiên tập trung!', `Nghỉ ngắn ${state.durations.short} phút nhé.`);
+          showStatus('Đã cộng vào thống kê hôm nay. Chuyển sang Nghỉ ngắn.');
+        }
+      }
+    } else {
+      if (completed) {
+        playChime(false);
+        sendNotification('Hết giờ nghỉ!', `Quay lại tập trung ${state.durations.focus} phút.`);
+        showStatus('Hết giờ nghỉ! Sẵn sàng cho phiên tập trung mới.');
+      }
+      switchMode('focus', false);
+    }
+
+    saveState();
+    renderStats();
+    renderTimer();
+  }
+
+  function tick() {
+    if (!state.isRunning || state.endTime === null) return;
+    const rem = state.endTime - Date.now();
+    if (rem <= 0) {
+      advancePhase(true);
+    } else {
+      renderTimer();
+    }
+  }
+
+  startPauseBtn.addEventListener('click', () => {
+    if (state.isRunning) pauseTimer();
+    else startTimer();
+  });
+
+  resetBtn.addEventListener('click', resetTimer);
+
+  skipBtn.addEventListener('click', () => {
+    advancePhase(false);
+  });
+
+  modeTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const m = tab.dataset.mode;
+      if (m && m !== state.mode) switchMode(m);
+    });
+  });
+
+  function bindDurationInput(input, modeKey, min, max) {
+    input.value = String(state.durations[modeKey]);
+    input.addEventListener('change', () => {
+      let val = parseInt(input.value, 10);
+      if (Number.isNaN(val)) val = defaultState().durations[modeKey];
+      val = Math.max(min, Math.min(max, val));
+      input.value = String(val);
+      state.durations[modeKey] = val;
+      if (state.mode === modeKey && !state.isRunning) {
+        state.remainingMs = val * 60 * 1000;
+      }
+      saveState();
+      renderTimer();
+    });
+  }
+
+  bindDurationInput(durFocus, 'focus', 1, 180);
+  bindDurationInput(durShort, 'short', 1, 60);
+  bindDurationInput(durLong, 'long', 1, 90);
+
+  // ===== Mini To-do =====
+  function renderTodos() {
+    todoList.innerHTML = '';
+    const doneCount = state.todos.filter((t) => t.done).length;
+    todoCount.textContent = `${doneCount}/${state.todos.length}`;
+    todoEmpty.style.display = state.todos.length ? 'none' : 'block';
+
+    state.todos.forEach((item) => {
+      const li = document.createElement('li');
+      li.className = 'todo-item' + (item.done ? ' done' : '');
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'todo-check';
+      cb.checked = !!item.done;
+      cb.addEventListener('change', () => {
+        item.done = cb.checked;
+        saveState();
+        renderTodos();
+      });
+
+      const span = document.createElement('span');
+      span.className = 'todo-text';
+      span.textContent = item.text;
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'todo-del';
+      del.setAttribute('aria-label', 'Xóa việc');
+      del.textContent = '×';
+      del.addEventListener('click', () => {
+        state.todos = state.todos.filter((t) => t.id !== item.id);
+        saveState();
+        renderTodos();
+      });
+
+      li.append(cb, span, del);
+      todoList.appendChild(li);
+    });
+  }
+
+  todoForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = todoInput.value.trim();
+    if (!text) return;
+    state.todos.unshift({
+      id: Date.now() + Math.random().toString(36).slice(2, 6),
+      text,
+      done: false
+    });
+    todoInput.value = '';
+    saveState();
+    renderTodos();
+  });
+
+  // ===== Visibility & Init =====
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      tick();
+      if (wakeLockDesired && !wakeLock) requestWakeLock();
+    }
+  });
+
+  // Initial sync
+  setupMediaSessionHandlers();
+  updateNotifBtn();
+  renderStats();
+  renderAudioUI();
+  renderTodos();
+
+  if (state.audio.extUrl) {
+    extUrlInput.value = state.audio.extUrl;
+    loadExternalUrl(state.audio.extUrl, false);
+  }
+
+  // Reconcile persisted running timer immediately
+  if (state.isRunning && state.endTime !== null) {
+    if (state.endTime - Date.now() <= 0) {
+      advancePhase(true);
+    }
+  }
+  renderTimer();
+
+  setInterval(tick, 250);
+})();
+</script>
+</body>
+</html>
