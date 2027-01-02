@@ -3,32 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0d0f12">
+<meta name="theme-color" content="#0c0e12">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%230c0e12' stroke='%23ef8354' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ef8354'/%3E%3C/svg%3E">
 <title>25:00 - Tập trung</title>
 <style>
   :root {
-    --bg: #0d0f12;
-    --surface: #151920;
-    --surface-2: #1c212b;
-    --border: #252c38;
-    --text: #edf1f7;
-    --muted: #8a94a6;
-    --accent: #e87a5d;
-    --accent-soft: rgba(232, 122, 93, 0.14);
-    --danger: #e55353;
-    --success: #4ead8b;
+    --bg: #0c0e12;
+    --surface: rgba(20, 24, 32, 0.86);
+    --surface-solid: #141820;
+    --surface-2: rgba(29, 35, 46, 0.9);
+    --border: rgba(255, 255, 255, 0.1);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --text: #f0f3f8;
+    --muted: #98a2b3;
+    --accent: #ef8354;
+    --accent-soft: rgba(239, 131, 84, 0.18);
+    --danger: #f05a5b;
+    --success: #4eb890;
     --radius: 16px;
     --radius-sm: 10px;
+    --wp-blur: 6px;
+    --wp-dim: 0.55;
   }
 
   body[data-mode="short"] {
-    --accent: #4ead8b;
-    --accent-soft: rgba(78, 173, 139, 0.14);
+    --accent: #4eb890;
+    --accent-soft: rgba(78, 184, 144, 0.18);
   }
 
   body[data-mode="long"] {
-    --accent: #6b9be2;
-    --accent-soft: rgba(107, 155, 226, 0.14);
+    --accent: #6ea0e8;
+    --accent-soft: rgba(110, 160, 232, 0.18);
   }
 
   * {
@@ -46,7 +51,50 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  button, input {
+  /* Wallpaper layers */
+  .wp-layer {
+    position: fixed;
+    inset: -16px;
+    z-index: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: blur(var(--wp-blur));
+    transform: scale(1.03);
+    pointer-events: none;
+    transition: background-image 0.35s ease, filter 0.2s ease;
+  }
+
+  .wp-video {
+    position: fixed;
+    inset: -16px;
+    width: calc(100% + 32px);
+    height: calc(100% + 32px);
+    object-fit: cover;
+    z-index: 0;
+    filter: blur(var(--wp-blur));
+    pointer-events: none;
+    display: none;
+  }
+
+  .wp-dim {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: rgba(8, 10, 14, var(--wp-dim));
+    pointer-events: none;
+    transition: background 0.2s ease;
+  }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 18px 16px 40px;
+  }
+
+  button, input, select {
     font: inherit;
     color: inherit;
   }
@@ -55,30 +103,30 @@
     cursor: pointer;
     border: none;
     background: none;
-    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.1s ease, opacity 0.18s ease;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.08s ease;
   }
 
-  button:active {
+  button:active:not(:disabled) {
     transform: scale(0.97);
   }
 
-  button:focus-visible, input:focus-visible {
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  button:focus-visible, input:focus-visible, select:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 
-  .app {
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: 18px 16px 36px;
-  }
-
+  /* Header */
   .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
     flex-wrap: wrap;
   }
 
@@ -97,9 +145,16 @@
   }
 
   .brand h1 {
-    font-size: 1rem;
+    font-size: 1.02rem;
     font-weight: 600;
     letter-spacing: 0.01em;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
   }
 
   .stats-pill {
@@ -107,6 +162,8 @@
     align-items: center;
     gap: 14px;
     background: var(--surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border);
     padding: 7px 14px;
     border-radius: 999px;
@@ -120,24 +177,27 @@
     font-weight: 600;
   }
 
+  /* Layout */
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
     gap: 16px;
     align-items: start;
-  }
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 20px;
   }
 
   .stack {
     display: flex;
     flex-direction: column;
     gap: 16px;
+  }
+
+  .card {
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
   }
 
   .card-title {
@@ -149,33 +209,32 @@
   }
 
   .card-title h2 {
-    font-size: 0.92rem;
+    font-size: 0.93rem;
     font-weight: 600;
-    color: var(--text);
     letter-spacing: 0.01em;
   }
 
   .muted {
     color: var(--muted);
-    font-size: 0.8rem;
+    font-size: 0.79rem;
   }
 
-  /* Timer */
+  /* Tabs inside right card or mode tabs */
   .mode-tabs {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
-    background: var(--bg);
+    background: rgba(10, 12, 16, 0.6);
     padding: 4px;
     border-radius: 12px;
     border: 1px solid var(--border);
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
 
   .mode-tab {
     padding: 9px 8px;
     border-radius: 8px;
-    font-size: 0.84rem;
+    font-size: 0.85rem;
     font-weight: 500;
     color: var(--muted);
   }
@@ -185,11 +244,12 @@
     color: var(--accent);
   }
 
+  /* Clock */
   .clock-wrap {
     position: relative;
-    width: 260px;
-    height: 260px;
-    margin: 4px auto 18px;
+    width: 280px;
+    height: 280px;
+    margin: 4px auto 16px;
     display: grid;
     place-items: center;
   }
@@ -204,7 +264,7 @@
 
   .ring-track {
     fill: none;
-    stroke: var(--surface-2);
+    stroke: rgba(255, 255, 255, 0.09);
     stroke-width: 7;
   }
 
@@ -219,15 +279,16 @@
   .clock-inner {
     text-align: center;
     z-index: 1;
+    padding: 0 18px;
   }
 
   .mode-badge {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.12em;
     color: var(--accent);
-    font-weight: 600;
-    margin-bottom: 4px;
+    font-weight: 700;
+    margin-bottom: 6px;
   }
 
   .time-display {
@@ -238,18 +299,31 @@
     line-height: 1.05;
   }
 
+  .time-display.long-format {
+    font-size: 2.55rem;
+    letter-spacing: -0.02em;
+  }
+
+  .end-at-label {
+    margin-top: 6px;
+    font-size: 0.77rem;
+    color: var(--muted);
+    min-height: 1.15em;
+    font-variant-numeric: tabular-nums;
+  }
+
   .cycle-dots {
     display: flex;
     justify-content: center;
     gap: 8px;
-    margin-top: 12px;
+    margin-top: 10px;
   }
 
   .cycle-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--border);
+    background: rgba(255, 255, 255, 0.16);
     transition: background 0.2s ease, transform 0.2s ease;
   }
 
@@ -263,12 +337,13 @@
     box-shadow: 0 0 8px var(--accent);
   }
 
+  /* Controls */
   .timer-controls {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     flex-wrap: wrap;
   }
 
@@ -276,31 +351,31 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    gap: 6px;
     min-height: 42px;
-    padding: 0 16px;
+    padding: 0 15px;
     border-radius: var(--radius-sm);
-    font-size: 0.88rem;
+    font-size: 0.87rem;
     font-weight: 500;
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text);
   }
 
-  .btn:hover {
-    border-color: #364152;
-    background: #222936;
+  .btn:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: rgba(42, 50, 66, 0.95);
   }
 
   .btn-primary {
     background: var(--accent);
     border-color: var(--accent);
     color: #0d0f12;
-    font-weight: 600;
-    min-width: 128px;
+    font-weight: 700;
+    min-width: 132px;
   }
 
-  .btn-primary:hover {
+  .btn-primary:hover:not(:disabled) {
     background: var(--accent);
     border-color: var(--accent);
     filter: brightness(1.08);
@@ -312,10 +387,23 @@
     font-size: 0.8rem;
   }
 
+  .btn-xs {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 0.75rem;
+    border-radius: 7px;
+  }
+
   .btn.active-toggle {
     background: var(--accent-soft);
     border-color: var(--accent);
     color: var(--accent);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    color: var(--danger);
+    border-color: rgba(240, 90, 91, 0.45);
+    background: rgba(240, 90, 91, 0.12);
   }
 
   .utility-row {
@@ -323,15 +411,19 @@
     justify-content: center;
     gap: 8px;
     flex-wrap: wrap;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
+  }
+
+  /* Duration settings (supports up to 24h) */
+  .durations-section {
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
   }
 
   .durations-box {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
   }
 
   .dur-field label {
@@ -345,20 +437,44 @@
   .dur-field input {
     width: 100%;
     text-align: center;
-    background: var(--bg);
+    background: rgba(10, 12, 16, 0.7);
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 8px 6px;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     font-variant-numeric: tabular-nums;
+  }
+
+  .dur-hint {
+    margin-top: 4px;
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .preset-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 12px;
   }
 
   .status-msg {
     margin-top: 10px;
     text-align: center;
-    font-size: 0.78rem;
+    font-size: 0.79rem;
+    color: var(--accent);
+    min-height: 1.25em;
+  }
+
+  .kbd-hint {
+    margin-top: 6px;
+    text-align: center;
+    font-size: 0.72rem;
     color: var(--muted);
-    min-height: 1.2em;
   }
 
   /* Audio Mixer */
@@ -368,25 +484,21 @@
     align-items: center;
     gap: 10px;
     padding: 10px 12px;
-    background: var(--bg);
+    background: rgba(10, 12, 16, 0.55);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     margin-bottom: 8px;
   }
 
-  .audio-channel:last-of-type {
-    margin-bottom: 0;
-  }
-
   .ch-toggle {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 8px;
     border: 1px solid var(--border);
-    background: var(--surface);
+    background: var(--surface-2);
     display: grid;
     place-items: center;
-    font-size: 0.95rem;
+    font-size: 1rem;
     color: var(--muted);
   }
 
@@ -404,6 +516,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     font-size: 0.83rem;
     margin-bottom: 4px;
   }
@@ -412,6 +525,7 @@
     font-size: 0.76rem;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   input[type="range"] {
@@ -420,7 +534,7 @@
     width: 100%;
     height: 5px;
     border-radius: 999px;
-    background: var(--surface-2);
+    background: rgba(255, 255, 255, 0.14);
     cursor: pointer;
   }
 
@@ -444,6 +558,7 @@
     cursor: pointer;
   }
 
+  /* External player */
   .ext-section {
     margin-top: 14px;
     padding-top: 14px;
@@ -452,14 +567,15 @@
 
   .ext-form {
     display: flex;
-    gap: 8px;
+    gap: 7px;
     margin-top: 8px;
+    flex-wrap: wrap;
   }
 
   .text-input {
     flex: 1;
-    min-width: 0;
-    background: var(--bg);
+    min-width: 160px;
+    background: rgba(10, 12, 16, 0.7);
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 9px 11px;
@@ -467,13 +583,13 @@
   }
 
   .text-input::placeholder {
-    color: #5c6677;
+    color: #6a7485;
   }
 
   .ext-player {
     margin-top: 10px;
     padding: 10px 12px;
-    background: var(--bg);
+    background: rgba(10, 12, 16, 0.55);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
   }
@@ -505,7 +621,107 @@
     margin-top: 8px;
     font-size: 0.75rem;
     color: var(--muted);
-    line-height: 1.4;
+    line-height: 1.45;
+  }
+
+  .saved-links {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 140px;
+    overflow-y: auto;
+  }
+
+  .saved-link-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    font-size: 0.78rem;
+  }
+
+  .saved-link-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+    color: var(--text);
+  }
+
+  .saved-link-name:hover {
+    color: var(--accent);
+  }
+
+  .badge-type {
+    font-size: 0.68rem;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    flex-shrink: 0;
+    font-weight: 600;
+  }
+
+  /* Wallpaper settings */
+  .wp-presets {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .wp-swatch {
+    height: 36px;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .wp-swatch.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--bg) inset;
+  }
+
+  .wp-controls-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .wp-sliders {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  .file-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .file-label:hover {
+    border-color: var(--border-strong);
+    background: rgba(42, 50, 66, 0.95);
   }
 
   /* To-do */
@@ -520,7 +736,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    max-height: 240px;
+    max-height: 220px;
     overflow-y: auto;
   }
 
@@ -529,7 +745,7 @@
     align-items: center;
     gap: 10px;
     padding: 9px 10px;
-    background: var(--bg);
+    background: rgba(10, 12, 16, 0.55);
     border: 1px solid var(--border);
     border-radius: 9px;
   }
@@ -545,7 +761,7 @@
   .todo-text {
     flex: 1;
     min-width: 0;
-    font-size: 0.87rem;
+    font-size: 0.86rem;
     word-break: break-word;
   }
 
@@ -554,27 +770,35 @@
     color: var(--muted);
   }
 
-  .todo-del {
-    width: 28px;
-    height: 28px;
+  .icon-del {
+    width: 26px;
+    height: 26px;
     border-radius: 6px;
     color: var(--muted);
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     display: grid;
     place-items: center;
     flex-shrink: 0;
   }
 
-  .todo-del:hover {
+  .icon-del:hover {
     color: var(--danger);
-    background: rgba(229, 83, 83, 0.12);
+    background: rgba(240, 90, 91, 0.14);
+  }
+
+  .todo-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    gap: 8px;
   }
 
   .todo-empty {
     text-align: center;
     font-size: 0.82rem;
     color: var(--muted);
-    padding: 12px 0 4px;
+    padding: 10px 0 2px;
   }
 
   .hidden-media {
@@ -586,32 +810,32 @@
     left: -9999px;
   }
 
-  @media (max-width: 820px) {
+  @media (max-width: 860px) {
     .layout {
       grid-template-columns: 1fr;
     }
 
     .clock-wrap {
-      width: 236px;
-      height: 236px;
+      width: 248px;
+      height: 248px;
     }
 
     .time-display {
       font-size: 3rem;
     }
+
+    .time-display.long-format {
+      font-size: 2.25rem;
+    }
   }
 
   @media (max-width: 480px) {
     .app {
-      padding: 12px 12px 28px;
+      padding: 12px 12px 32px;
     }
 
     .card {
       padding: 16px;
-    }
-
-    .topbar {
-      margin-bottom: 12px;
     }
 
     .stats-pill {
@@ -623,83 +847,146 @@
       width: 100%;
     }
 
-    .timer-controls {
-      gap: 8px;
+    .wp-sliders {
+      grid-template-columns: 1fr;
     }
   }
 </style>
 </head>
 <body data-mode="focus">
+<!-- Background Wallpaper Layers -->
+<div class="wp-layer" id="wpLayer" aria-hidden="true"></div>
+<video class="wp-video" id="wpVideo" loop muted playsinline autoplay aria-hidden="true"></video>
+<div class="wp-dim" id="wpDim" aria-hidden="true"></div>
+
 <div class="app">
   <header class="topbar">
     <div class="brand">
       <span class="brand-dot" aria-hidden="true"></span>
-      <h1>Pomodoro Focus</h1>
+      <h1>Pomodoro Focus Studio</h1>
     </div>
-    <div class="stats-pill" aria-label="Thống kê hôm nay">
-      <span>Hôm nay: <strong id="statSessions">0</strong> phiên</span>
-      <span><strong id="statMinutes">0</strong> phút học</span>
+    <div class="topbar-right">
+      <div class="stats-pill" aria-label="Thống kê hôm nay">
+        <span>Hôm nay: <strong id="statSessions">0</strong> phiên</span>
+        <span><strong id="statTime">0 phút</strong></span>
+      </div>
     </div>
   </header>
 
   <main class="layout">
-    <!-- Timer Card -->
-    <section class="card" aria-label="Bộ đếm Pomodoro">
-      <div class="mode-tabs" role="tablist">
-        <button class="mode-tab active" data-mode="focus" role="tab" aria-selected="true">Tập trung</button>
-        <button class="mode-tab" data-mode="short" role="tab" aria-selected="false">Nghỉ ngắn</button>
-        <button class="mode-tab" data-mode="long" role="tab" aria-selected="false">Nghỉ dài</button>
-      </div>
-
-      <div class="clock-wrap">
-        <svg class="ring-svg" viewBox="0 0 260 260" aria-hidden="true">
-          <circle class="ring-track" cx="130" cy="130" r="118"></circle>
-          <circle class="ring-progress" id="ringProgress" cx="130" cy="130" r="118"></circle>
-        </svg>
-        <div class="clock-inner">
-          <div class="mode-badge" id="modeBadge">Tập trung</div>
-          <div class="time-display" id="timeDisplay">25:00</div>
-          <div class="cycle-dots" id="cycleDots" title="Chu kỳ trước khi nghỉ dài"></div>
+    <!-- Left Column: Timer + Wallpaper -->
+    <div class="stack">
+      <section class="card" aria-label="Bộ đếm Pomodoro">
+        <div class="mode-tabs" role="tablist">
+          <button class="mode-tab active" data-mode="focus" role="tab" aria-selected="true">Tập trung</button>
+          <button class="mode-tab" data-mode="short" role="tab" aria-selected="false">Nghỉ ngắn</button>
+          <button class="mode-tab" data-mode="long" role="tab" aria-selected="false">Nghỉ dài</button>
         </div>
-      </div>
 
-      <div class="timer-controls">
-        <button class="btn btn-primary" id="startPauseBtn">Bắt đầu</button>
-        <button class="btn" id="resetBtn">Đặt lại</button>
-        <button class="btn" id="skipBtn">Bỏ qua</button>
-      </div>
-
-      <div class="utility-row">
-        <button class="btn btn-sm" id="pipBtn">Cửa sổ nổi (PiP)</button>
-        <button class="btn btn-sm" id="wakeLockBtn">Giữ sáng màn hình</button>
-        <button class="btn btn-sm" id="notifBtn">Bật thông báo</button>
-      </div>
-
-      <div class="durations-box">
-        <div class="dur-field">
-          <label for="durFocus">Tập trung (phút)</label>
-          <input id="durFocus" type="number" min="1" max="180" value="25">
+        <div class="clock-wrap">
+          <svg class="ring-svg" viewBox="0 0 280 280" aria-hidden="true">
+            <circle class="ring-track" cx="140" cy="140" r="126"></circle>
+            <circle class="ring-progress" id="ringProgress" cx="140" cy="140" r="126"></circle>
+          </svg>
+          <div class="clock-inner">
+            <div class="mode-badge" id="modeBadge">Tập trung</div>
+            <div class="time-display" id="timeDisplay">25:00</div>
+            <div class="end-at-label" id="endAtLabel"></div>
+            <div class="cycle-dots" id="cycleDots" title="Chu kỳ trước khi nghỉ dài"></div>
+          </div>
         </div>
-        <div class="dur-field">
-          <label for="durShort">Nghỉ ngắn (phút)</label>
-          <input id="durShort" type="number" min="1" max="60" value="5">
-        </div>
-        <div class="dur-field">
-          <label for="durLong">Nghỉ dài (phút)</label>
-          <input id="durLong" type="number" min="1" max="90" value="15">
-        </div>
-      </div>
 
-      <div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div>
-    </section>
+        <div class="timer-controls">
+          <button class="btn btn-primary" id="startPauseBtn">Bắt đầu</button>
+          <button class="btn" id="resetBtn">Đặt lại</button>
+          <button class="btn" id="skipBtn">Bỏ qua</button>
+        </div>
 
-    <!-- Right Column -->
+        <div class="utility-row">
+          <button class="btn btn-sm" id="pipBtn">Cửa sổ nổi (PiP)</button>
+          <button class="btn btn-sm" id="wakeLockBtn">Giữ sáng màn hình</button>
+          <button class="btn btn-sm" id="notifBtn">Bật thông báo</button>
+        </div>
+
+        <div class="durations-section">
+          <div class="durations-box">
+            <div class="dur-field">
+              <label for="durFocus">Tập trung (phút)</label>
+              <input id="durFocus" type="number" min="1" max="1440" value="25">
+              <div class="dur-hint" id="durFocusHint">25p</div>
+            </div>
+            <div class="dur-field">
+              <label for="durShort">Nghỉ ngắn (phút)</label>
+              <input id="durShort" type="number" min="1" max="1440" value="5">
+              <div class="dur-hint" id="durShortHint">5p</div>
+            </div>
+            <div class="dur-field">
+              <label for="durLong">Nghỉ dài (phút)</label>
+              <input id="durLong" type="number" min="1" max="1440" value="15">
+              <div class="dur-hint" id="durLongHint">15p</div>
+            </div>
+          </div>
+
+          <div class="preset-row" aria-label="Mức thời gian nhanh cho Tập trung">
+            <span class="muted">Nhanh:</span>
+            <button class="btn btn-xs" type="button" data-preset="25">25p</button>
+            <button class="btn btn-xs" type="button" data-preset="50">50p</button>
+            <button class="btn btn-xs" type="button" data-preset="90">1h30</button>
+            <button class="btn btn-xs" type="button" data-preset="120">2h</button>
+            <button class="btn btn-xs" type="button" data-preset="240">4h</button>
+            <button class="btn btn-xs" type="button" data-preset="360">6h</button>
+            <button class="btn btn-xs" type="button" data-preset="720">12h</button>
+          </div>
+          <div class="kbd-hint">Tối đa 1440 phút (24 giờ) · Phím tắt: <code>Space</code> chạy/dừng, <code>R</code> đặt lại</div>
+        </div>
+
+        <div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- Wallpaper Card -->
+      <section class="card" aria-label="Hình nền tùy chỉnh">
+        <div class="card-title">
+          <h2>Hình nền</h2>
+          <button class="btn btn-xs btn-danger" type="button" id="wpResetBtn">Mặc định</button>
+        </div>
+
+        <div class="wp-presets" id="wpPresets" aria-label="Hình nền mẫu"></div>
+
+        <div class="wp-controls-row">
+          <label class="file-label" for="wpFileInput">Tải ảnh / GIF / Video</label>
+          <input id="wpFileInput" type="file" accept="image/*,video/mp4,video/webm" hidden>
+          <form id="wpUrlForm" style="display:flex; gap:6px; flex:1; min-width:180px;">
+            <input class="text-input" id="wpUrlInput" type="url" placeholder="Hoặc dán link ảnh nền..." autocomplete="off">
+            <button class="btn btn-sm" type="submit">Đặt</button>
+          </form>
+        </div>
+
+        <div class="wp-sliders">
+          <div>
+            <div class="ch-label-row">
+              <span class="muted">Làm mờ</span>
+              <span class="ch-vol" id="wpBlurVal">6px</span>
+            </div>
+            <input type="range" id="wpBlur" min="0" max="24" value="6" aria-label="Độ mờ hình nền">
+          </div>
+          <div>
+            <div class="ch-label-row">
+              <span class="muted">Độ tối phủ</span>
+              <span class="ch-vol" id="wpDimVal">55%</span>
+            </div>
+            <input type="range" id="wpDimRange" min="15" max="90" value="55" aria-label="Độ tối phủ hình nền">
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Audio + To-do -->
     <div class="stack">
       <!-- Audio Card -->
       <section class="card" aria-label="Âm thanh nền">
         <div class="card-title">
           <h2>Âm thanh nền (Offline &amp; Link)</h2>
-          <span class="muted">Web Audio API</span>
+          <button class="btn btn-xs" type="button" id="muteAllBtn">Tắt hết tiếng</button>
         </div>
 
         <div class="audio-channel">
@@ -727,6 +1014,18 @@
         </div>
 
         <div class="audio-channel">
+          <button class="ch-toggle" id="windToggle" aria-label="Bật hoặc tắt tiếng sóng và gió nhẹ">🌊</button>
+          <div class="ch-main">
+            <div class="ch-label-row">
+              <span>Gió đêm / Sóng nhẹ (Filtered)</span>
+              <span class="ch-vol" id="windVolText">35%</span>
+            </div>
+            <input type="range" id="windVol" min="0" max="100" value="35" aria-label="Âm lượng gió đêm">
+          </div>
+          <span class="muted" id="windState">Tắt</span>
+        </div>
+
+        <div class="audio-channel">
           <button class="ch-toggle on" id="chimeToggle" aria-label="Bật hoặc tắt chuông báo">🔔</button>
           <div class="ch-main">
             <div class="ch-label-row">
@@ -735,32 +1034,36 @@
             </div>
             <input type="range" id="chimeVol" min="0" max="100" value="70" aria-label="Âm lượng chuông báo">
           </div>
-          <button class="btn btn-sm" id="testChimeBtn">Thử</button>
+          <button class="btn btn-xs" id="testChimeBtn" type="button">Thử</button>
         </div>
 
         <div class="ext-section">
           <div class="ch-label-row">
-            <span style="font-weight: 500;">Link ngoài (.mp3, .m4a, .wav, YouTube, SoundCloud)</span>
+            <span style="font-weight: 600;">Dán link phát ngay</span>
+            <span class="muted">MP3 · M4A · WAV · YouTube · SoundCloud · Spotify</span>
           </div>
           <form class="ext-form" id="extForm">
-            <input class="text-input" id="extUrlInput" type="url" placeholder="Dán link nhạc hoặc stream..." autocomplete="off">
-            <button class="btn btn-sm" type="submit">Phát</button>
-            <button class="btn btn-sm" type="button" id="extClearBtn">Xóa</button>
+            <input class="text-input" id="extUrlInput" type="text" placeholder="Dán link MP3, YouTube, SoundCloud..." autocomplete="off">
+            <button class="btn btn-sm btn-primary" style="min-width:auto;" type="submit">Phát</button>
+            <button class="btn btn-sm" type="button" id="extSaveBtn" title="Lưu link vào danh sách nhanh">Lưu</button>
+            <button class="btn btn-sm btn-danger" type="button" id="extClearBtn">Xóa</button>
           </form>
 
           <div class="ext-player" id="extAudioBox" hidden>
             <div class="ext-audio-row">
               <button class="btn btn-sm" id="extPlayPauseBtn" type="button">Phát</button>
-              <input type="range" id="extVol" min="0" max="100" value="60" aria-label="Âm lượng link ngoài">
-              <span class="ch-vol" id="extVolText">60%</span>
+              <input type="range" id="extVol" min="0" max="100" value="65" aria-label="Âm lượng link ngoài">
+              <span class="ch-vol" id="extVolText">65%</span>
             </div>
             <div class="ext-note" id="extAudioStatus"></div>
           </div>
 
           <div class="ext-player" id="extIframeBox" hidden>
             <div class="ext-iframe-wrap" id="extIframeWrap"></div>
-            <div class="ext-note">Lưu ý: Trình duyệt có thể tạm dừng iframe YouTube/SoundCloud khi tắt màn hình hoặc rời tab, và âm lượng cần chỉnh trực tiếp trong trình phát nhúng.</div>
+            <div class="ext-note" id="extIframeNote"></div>
           </div>
+
+          <div class="saved-links" id="savedLinks"></div>
 
           <audio id="extAudio" loop preload="none" playsinline></audio>
         </div>
@@ -774,27 +1077,32 @@
         </div>
 
         <form class="todo-form" id="todoForm">
-          <input class="text-input" id="todoInput" type="text" placeholder="Thêm việc cần hoàn thành..." maxlength="120" autocomplete="off">
+          <input class="text-input" id="todoInput" type="text" placeholder="Thêm việc cần hoàn thành..." maxlength="150" autocomplete="off">
           <button class="btn btn-sm" type="submit">Thêm</button>
         </form>
 
         <ul class="todo-list" id="todoList"></ul>
         <div class="todo-empty" id="todoEmpty">Chưa có việc nào. Thêm 1 mục tiêu ngắn cho phiên này.</div>
+        <div class="todo-footer">
+          <span class="muted" id="todoHint">Tự động lưu trên trình duyệt</span>
+          <button class="btn btn-xs btn-danger" type="button" id="todoClearDoneBtn" hidden>Xóa việc đã xong</button>
+        </div>
       </section>
     </div>
   </main>
 </div>
 
 <!-- Hidden elements for Canvas/Video PiP fallback -->
-<canvas id="pipCanvas" width="380" height="214" class="hidden-media"></canvas>
+<canvas id="pipCanvas" width="420" height="220" class="hidden-media"></canvas>
 <video id="pipVideo" muted playsinline autoplay class="hidden-media"></video>
 
 <script>
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'pomo_audio_app_v1';
-  const RING_RADIUS = 118;
+  const STORAGE_KEY = 'pomo_studio_v2';
+  const MAX_MINUTES = 1440; // 24 hours
+  const RING_RADIUS = 126;
   const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
   const MODE_LABELS = {
@@ -804,24 +1112,75 @@
   };
 
   const MODE_COLORS = {
-    focus: '#e87a5d',
-    short: '#4ead8b',
-    long: '#6b9be2'
+    focus: '#ef8354',
+    short: '#4eb890',
+    long: '#6ea0e8'
   };
 
+  const WP_PRESETS = [
+    { id: 'none', name: 'Tối giản', css: 'radial-gradient(circle at 20% 20%, #1a1f2c 0%, #0c0e12 70%)' },
+    { id: 'midnight', name: 'Đêm xanh', css: 'radial-gradient(circle at 75% 18%, #1e3a5f 0%, #0c1320 52%, #07090e 100%)' },
+    { id: 'forest', name: 'Rừng đêm', css: 'radial-gradient(circle at 25% 80%, #13382e 0%, #0c1816 55%, #070a09 100%)' },
+    { id: 'sunset', name: 'Hoàng hôn trầm', css: 'radial-gradient(circle at 80% 75%, #4a232b 0%, #201520 52%, #0b0a10 100%)' },
+    { id: 'amber', name: 'Đèn bàn ấm', css: 'radial-gradient(circle at 50% 15%, #3d2c1b 0%, #181410 58%, #0a0908 100%)' }
+  ];
+
+  // ===== Utilities =====
   function todayKey() {
     const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function formatMinutesShort(mins) {
+    const m = Math.max(0, Math.round(mins));
+    const h = Math.floor(m / 60);
+    const rem = m % 60;
+    if (h === 0) return `${rem}p`;
+    if (rem === 0) return `${h}h`;
+    return `${h}h${String(rem).padStart(2, '0')}p`;
+  }
+
+  function formatStatsTime(mins) {
+    const m = Math.max(0, Math.round(mins));
+    const h = Math.floor(m / 60);
+    const rem = m % 60;
+    if (h === 0) return `${rem} phút`;
+    if (rem === 0) return `${h} giờ`;
+    return `${h} giờ ${rem} phút`;
+  }
+
+  function formatClock(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    if (h > 0) {
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function formatClockAt(timestamp) {
+    const d = new Date(timestamp);
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
+  function normalizeUrl(raw) {
+    let s = (raw || '').trim();
+    if (!s) return '';
+    if (!/^https?:\/\//i.test(s)) {
+      if (/^(www\.)?(youtube\.com|youtu\.be|soundcloud\.com|open\.spotify\.com)/i.test(s) || /\.[a-z]{2,}\//i.test(s)) {
+        s = 'https://' + s;
+      }
+    }
+    return s;
   }
 
   function defaultState() {
     return {
       mode: 'focus',
       durations: { focus: 25, short: 5, long: 15 },
-      cyclesDone: 0, // 0..3 within current set of 4 focus sessions
+      cyclesDone: 0,
       isRunning: false,
       endTime: null,
       remainingMs: 25 * 60 * 1000,
@@ -830,10 +1189,20 @@
         rainVol: 45,
         brownOn: false,
         brownVol: 40,
+        windOn: false,
+        windVol: 35,
         chimeOn: true,
         chimeVol: 70,
         extUrl: '',
-        extVol: 60
+        extVol: 65,
+        savedLinks: []
+      },
+      wallpaper: {
+        type: 'preset', // 'preset' | 'url' | 'local'
+        presetId: 'midnight',
+        url: '',
+        blur: 6,
+        dim: 55
       },
       todos: [],
       stats: {
@@ -855,13 +1224,19 @@
         ...saved,
         durations: { ...base.durations, ...(saved.durations || {}) },
         audio: { ...base.audio, ...(saved.audio || {}) },
+        wallpaper: { ...base.wallpaper, ...(saved.wallpaper || {}) },
         stats: { ...base.stats, ...(saved.stats || {}) },
         todos: Array.isArray(saved.todos) ? saved.todos : []
       };
+      if (!Array.isArray(merged.audio.savedLinks)) merged.audio.savedLinks = [];
       if (merged.stats.date !== todayKey()) {
         merged.stats = { date: todayKey(), sessions: 0, minutes: 0 };
       }
       if (!MODE_LABELS[merged.mode]) merged.mode = 'focus';
+      ['focus', 'short', 'long'].forEach((k) => {
+        const n = parseInt(merged.durations[k], 10);
+        merged.durations[k] = Number.isFinite(n) ? Math.max(1, Math.min(MAX_MINUTES, n)) : base.durations[k];
+      });
       return merged;
     } catch {
       return base;
@@ -878,11 +1253,77 @@
     }
   }
 
-  // DOM references
+  // ===== IndexedDB for local wallpaper (no 5MB localStorage crash) =====
+  const IDB_NAME = 'pomo_studio_db';
+  const IDB_STORE = 'wallpapers';
+
+  function openWpDb() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveLocalWallpaperBlob(blob, mime) {
+    const db = await openWpDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put({ blob, mime }, 'current');
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function getLocalWallpaperBlob() {
+    const db = await openWpDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get('current');
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function deleteLocalWallpaperBlob() {
+    try {
+      const db = await openWpDb();
+      return new Promise((resolve) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete('current');
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch {
+      // Ignore
+    }
+  }
+
+  // ===== DOM references =====
   const $ = (id) => document.getElementById(id);
+  const wpLayer = $('wpLayer');
+  const wpVideo = $('wpVideo');
+  const wpPresets = $('wpPresets');
+  const wpFileInput = $('wpFileInput');
+  const wpUrlForm = $('wpUrlForm');
+  const wpUrlInput = $('wpUrlInput');
+  const wpResetBtn = $('wpResetBtn');
+  const wpBlur = $('wpBlur');
+  const wpBlurVal = $('wpBlurVal');
+  const wpDimRange = $('wpDimRange');
+  const wpDimVal = $('wpDimVal');
+
   const ringProgress = $('ringProgress');
   const modeBadge = $('modeBadge');
   const timeDisplay = $('timeDisplay');
+  const endAtLabel = $('endAtLabel');
   const cycleDots = $('cycleDots');
   const startPauseBtn = $('startPauseBtn');
   const resetBtn = $('resetBtn');
@@ -893,11 +1334,16 @@
   const durFocus = $('durFocus');
   const durShort = $('durShort');
   const durLong = $('durLong');
+  const durFocusHint = $('durFocusHint');
+  const durShortHint = $('durShortHint');
+  const durLongHint = $('durLongHint');
   const statusMsg = $('statusMsg');
   const statSessions = $('statSessions');
-  const statMinutes = $('statMinutes');
+  const statTime = $('statTime');
   const modeTabs = Array.from(document.querySelectorAll('.mode-tab'));
+  const presetBtns = Array.from(document.querySelectorAll('[data-preset]'));
 
+  const muteAllBtn = $('muteAllBtn');
   const rainToggle = $('rainToggle');
   const rainVol = $('rainVol');
   const rainVolText = $('rainVolText');
@@ -906,6 +1352,10 @@
   const brownVol = $('brownVol');
   const brownVolText = $('brownVolText');
   const brownState = $('brownState');
+  const windToggle = $('windToggle');
+  const windVol = $('windVol');
+  const windVolText = $('windVolText');
+  const windState = $('windState');
   const chimeToggle = $('chimeToggle');
   const chimeVol = $('chimeVol');
   const chimeVolText = $('chimeVolText');
@@ -913,6 +1363,7 @@
 
   const extForm = $('extForm');
   const extUrlInput = $('extUrlInput');
+  const extSaveBtn = $('extSaveBtn');
   const extClearBtn = $('extClearBtn');
   const extAudioBox = $('extAudioBox');
   const extAudio = $('extAudio');
@@ -922,12 +1373,15 @@
   const extAudioStatus = $('extAudioStatus');
   const extIframeBox = $('extIframeBox');
   const extIframeWrap = $('extIframeWrap');
+  const extIframeNote = $('extIframeNote');
+  const savedLinksEl = $('savedLinks');
 
   const todoForm = $('todoForm');
   const todoInput = $('todoInput');
   const todoList = $('todoList');
   const todoEmpty = $('todoEmpty');
   const todoCount = $('todoCount');
+  const todoClearDoneBtn = $('todoClearDoneBtn');
 
   const pipCanvas = $('pipCanvas');
   const pipVideo = $('pipVideo');
@@ -941,7 +1395,7 @@
     if (statusTimer) clearTimeout(statusTimer);
     statusTimer = setTimeout(() => {
       if (statusMsg.textContent === msg) statusMsg.textContent = '';
-    }, 3500);
+    }, 4000);
   }
 
   function ensureTodayStats() {
@@ -952,15 +1406,8 @@
     }
   }
 
-  function formatTime(ms) {
-    const totalSec = Math.max(0, Math.ceil(ms / 1000));
-    const m = Math.floor(totalSec / 60);
-    const s = totalSec % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  }
-
   function currentDurationMs(mode = state.mode) {
-    const mins = Math.max(1, Number(state.durations[mode]) || 1);
+    const mins = Math.max(1, Math.min(MAX_MINUTES, Number(state.durations[mode]) || 1));
     return mins * 60 * 1000;
   }
 
@@ -971,12 +1418,162 @@
     return Math.max(0, state.remainingMs);
   }
 
+  // ===== Wallpaper Engine =====
+  let activeWpObjectUrl = null;
+
+  function applyWpStyleVars() {
+    document.documentElement.style.setProperty('--wp-blur', `${state.wallpaper.blur}px`);
+    document.documentElement.style.setProperty('--wp-dim', String(state.wallpaper.dim / 100));
+    wpBlur.value = state.wallpaper.blur;
+    wpBlurVal.textContent = `${state.wallpaper.blur}px`;
+    wpDimRange.value = state.wallpaper.dim;
+    wpDimVal.textContent = `${state.wallpaper.dim}%`;
+  }
+
+  function clearWpVideo() {
+    wpVideo.pause();
+    wpVideo.removeAttribute('src');
+    wpVideo.style.display = 'none';
+  }
+
+  function revokeWpObjectUrl() {
+    if (activeWpObjectUrl) {
+      URL.revokeObjectURL(activeWpObjectUrl);
+      activeWpObjectUrl = null;
+    }
+  }
+
+  async function renderWallpaper() {
+    applyWpStyleVars();
+    Array.from(wpPresets.children).forEach((el) => {
+      el.classList.toggle('active', state.wallpaper.type === 'preset' && el.dataset.wpId === state.wallpaper.presetId);
+    });
+
+    if (state.wallpaper.type === 'url' && state.wallpaper.url) {
+      clearWpVideo();
+      wpLayer.style.backgroundImage = `url("${state.wallpaper.url.replace(/"/g, '\\"')}")`;
+      wpUrlInput.value = state.wallpaper.url;
+      return;
+    }
+
+    if (state.wallpaper.type === 'local') {
+      try {
+        const rec = await getLocalWallpaperBlob();
+        if (rec && rec.blob) {
+          revokeWpObjectUrl();
+          activeWpObjectUrl = URL.createObjectURL(rec.blob);
+          if (rec.mime && rec.mime.startsWith('video/')) {
+            wpLayer.style.backgroundImage = 'none';
+            wpVideo.src = activeWpObjectUrl;
+            wpVideo.style.display = 'block';
+            wpVideo.play().catch(() => {});
+          } else {
+            clearWpVideo();
+            wpLayer.style.backgroundImage = `url("${activeWpObjectUrl}")`;
+          }
+          return;
+        }
+      } catch {
+        // Fallback to preset if DB unavailable
+      }
+    }
+
+    clearWpVideo();
+    const preset = WP_PRESETS.find((p) => p.id === state.wallpaper.presetId) || WP_PRESETS[1];
+    wpLayer.style.backgroundImage = preset.css;
+  }
+
+  WP_PRESETS.forEach((p) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'wp-swatch';
+    btn.dataset.wpId = p.id;
+    btn.title = p.name;
+    btn.setAttribute('aria-label', `Hình nền ${p.name}`);
+    btn.style.background = p.css;
+    btn.addEventListener('click', () => {
+      state.wallpaper.type = 'preset';
+      state.wallpaper.presetId = p.id;
+      saveState();
+      renderWallpaper();
+    });
+    wpPresets.appendChild(btn);
+  });
+
+  wpFileInput.addEventListener('change', async () => {
+    const file = wpFileInput.files && wpFileInput.files[0];
+    if (!file) return;
+    if (file.size > 40 * 1024 * 1024) {
+      showStatus('File quá lớn (khuyên dùng dưới 40MB).');
+      wpFileInput.value = '';
+      return;
+    }
+    try {
+      await saveLocalWallpaperBlob(file, file.type || 'image/png');
+      state.wallpaper.type = 'local';
+      saveState();
+      await renderWallpaper();
+      showStatus('Đã đặt hình nền từ thiết bị.');
+    } catch {
+      // Fallback for images if IndexedDB fails
+      revokeWpObjectUrl();
+      activeWpObjectUrl = URL.createObjectURL(file);
+      if (file.type.startsWith('video/')) {
+        wpLayer.style.backgroundImage = 'none';
+        wpVideo.src = activeWpObjectUrl;
+        wpVideo.style.display = 'block';
+        wpVideo.play().catch(() => {});
+      } else {
+        clearWpVideo();
+        wpLayer.style.backgroundImage = `url("${activeWpObjectUrl}")`;
+      }
+      showStatus('Đã đặt hình nền tạm thời cho phiên này.');
+    }
+    wpFileInput.value = '';
+  });
+
+  wpUrlForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const url = normalizeUrl(wpUrlInput.value);
+    if (!url) return;
+    state.wallpaper.type = 'url';
+    state.wallpaper.url = url;
+    saveState();
+    renderWallpaper();
+    showStatus('Đã áp dụng link hình nền.');
+  });
+
+  wpResetBtn.addEventListener('click', async () => {
+    await deleteLocalWallpaperBlob();
+    revokeWpObjectUrl();
+    state.wallpaper.type = 'preset';
+    state.wallpaper.presetId = 'midnight';
+    state.wallpaper.url = '';
+    state.wallpaper.blur = 6;
+    state.wallpaper.dim = 55;
+    wpUrlInput.value = '';
+    saveState();
+    renderWallpaper();
+    showStatus('Đã khôi phục hình nền mặc định.');
+  });
+
+  wpBlur.addEventListener('input', () => {
+    state.wallpaper.blur = Number(wpBlur.value);
+    applyWpStyleVars();
+    saveState();
+  });
+
+  wpDimRange.addEventListener('input', () => {
+    state.wallpaper.dim = Number(wpDimRange.value);
+    applyWpStyleVars();
+    saveState();
+  });
+
   // ===== Web Audio API Engine =====
   let audioCtx = null;
-  let rainNode = null;
-  let rainGain = null;
-  let brownNode = null;
-  let brownGain = null;
+  let rainNode = null, rainGain = null;
+  let brownNode = null, brownGain = null;
+  let windNode = null, windGain = null;
 
   function ensureAudioCtx() {
     if (!audioCtx) {
@@ -994,9 +1591,8 @@
   }
 
   function createPinkNoiseBuffer(ctx) {
-    const sampleRate = ctx.sampleRate;
-    const length = sampleRate * 2;
-    const buffer = ctx.createBuffer(2, length, sampleRate);
+    const length = ctx.sampleRate * 3;
+    const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
       const out = buffer.getChannelData(ch);
       let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
@@ -1016,9 +1612,8 @@
   }
 
   function createBrownNoiseBuffer(ctx) {
-    const sampleRate = ctx.sampleRate;
-    const length = sampleRate * 2;
-    const buffer = ctx.createBuffer(2, length, sampleRate);
+    const length = ctx.sampleRate * 3;
+    const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
       const out = buffer.getChannelData(ch);
       let lastOut = 0;
@@ -1053,7 +1648,6 @@
         filter.connect(gain);
         gain.connect(ctx.destination);
         src.start();
-
         rainNode = src;
         rainGain = gain;
       }
@@ -1085,7 +1679,6 @@
         filter.connect(gain);
         gain.connect(ctx.destination);
         src.start();
-
         brownNode = src;
         brownGain = gain;
       }
@@ -1095,25 +1688,66 @@
     }
   }
 
+  function applyWindAudio() {
+    const vol = Math.max(0, Math.min(1, state.audio.windVol / 100));
+    if (state.audio.windOn) {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      if (!windNode) {
+        const src = ctx.createBufferSource();
+        src.buffer = createPinkNoiseBuffer(ctx);
+        src.loop = true;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 340;
+        filter.Q.value = 0.9;
+
+        // Gentle LFO to breathe like wind/ocean waves
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.type = 'sine';
+        lfo.frequency.value = 0.14;
+        lfoGain.gain.value = 140;
+        lfo.connect(lfoGain);
+        lfoGain.connect(filter.frequency);
+        lfo.start();
+
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start();
+        windNode = src;
+        windGain = gain;
+      }
+      windGain.gain.setTargetAtTime(vol * 0.85, ctx.currentTime, 0.08);
+    } else if (windGain && audioCtx) {
+      windGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+    }
+  }
+
   function playChime(force = false) {
     if (!force && !state.audio.chimeOn) return;
     const ctx = ensureAudioCtx();
     if (!ctx) return;
-    const baseGain = Math.max(0.001, (state.audio.chimeVol / 100) * 0.28);
+    const baseGain = Math.max(0.001, (state.audio.chimeVol / 100) * 0.3);
     const now = ctx.currentTime;
-    const notes = [523.25, 659.25, 783.99]; // C5 - E5 - G5
+    const notes = [523.25, 659.25, 783.99, 1046.5];
     notes.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + i * 0.16);
-      gain.gain.setValueAtTime(0.0001, now + i * 0.16);
-      gain.gain.exponentialRampToValueAtTime(baseGain, now + i * 0.16 + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.16 + 1.15);
+      osc.frequency.setValueAtTime(freq, now + i * 0.15);
+      gain.gain.setValueAtTime(0.0001, now + i * 0.15);
+      gain.gain.exponentialRampToValueAtTime(baseGain, now + i * 0.15 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.15 + 1.25);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(now + i * 0.16);
-      osc.stop(now + i * 0.16 + 1.2);
+      osc.start(now + i * 0.15);
+      osc.stop(now + i * 0.15 + 1.3);
     });
   }
 
@@ -1127,6 +1761,11 @@
     brownVol.value = state.audio.brownVol;
     brownVolText.textContent = `${state.audio.brownVol}%`;
     brownState.textContent = state.audio.brownOn ? 'Bật' : 'Tắt';
+
+    windToggle.classList.toggle('on', state.audio.windOn);
+    windVol.value = state.audio.windVol;
+    windVolText.textContent = `${state.audio.windVol}%`;
+    windState.textContent = state.audio.windOn ? 'Bật' : 'Tắt';
 
     chimeToggle.classList.toggle('on', state.audio.chimeOn);
     chimeVol.value = state.audio.chimeVol;
@@ -1169,6 +1808,22 @@
     brownVolText.textContent = `${state.audio.brownVol}%`;
   });
 
+  windToggle.addEventListener('click', () => {
+    state.audio.windOn = !state.audio.windOn;
+    saveState();
+    applyWindAudio();
+    renderAudioUI();
+  });
+
+  windVol.addEventListener('input', () => {
+    state.audio.windVol = Number(windVol.value);
+    saveState();
+    if (windGain && audioCtx && state.audio.windOn) {
+      windGain.gain.setTargetAtTime((state.audio.windVol / 100) * 0.85, audioCtx.currentTime, 0.05);
+    }
+    windVolText.textContent = `${state.audio.windVol}%`;
+  });
+
   chimeToggle.addEventListener('click', () => {
     state.audio.chimeOn = !state.audio.chimeOn;
     saveState();
@@ -1181,15 +1836,41 @@
     chimeVolText.textContent = `${state.audio.chimeVol}%`;
   });
 
-  testChimeBtn.addEventListener('click', () => {
-    playChime(true);
+  testChimeBtn.addEventListener('click', () => playChime(true));
+
+  muteAllBtn.addEventListener('click', () => {
+    state.audio.rainOn = false;
+    state.audio.brownOn = false;
+    state.audio.windOn = false;
+    saveState();
+    applyRainAudio();
+    applyBrownAudio();
+    applyWindAudio();
+    extAudio.pause();
+    extPlayPauseBtn.textContent = 'Phát';
+    renderAudioUI();
+    showStatus('Đã tắt các kênh âm thanh đang phát.');
   });
 
-  // ===== External URL Player =====
-  function parseYouTubeEmbed(url) {
+  // ===== External Link Player (YouTube, SoundCloud, Spotify, Direct Audio) =====
+  function classifyLink(url) {
     try {
       const u = new URL(url);
-      const host = u.hostname.replace(/^www\./, '');
+      const host = u.hostname.replace(/^www\./, '').toLowerCase();
+      if (host === 'youtu.be' || host.endsWith('youtube.com')) return 'YouTube';
+      if (host === 'soundcloud.com' || host.endsWith('.soundcloud.com') || host === 'on.soundcloud.com') return 'SoundCloud';
+      if (host === 'open.spotify.com') return 'Spotify';
+      return 'Audio';
+    } catch {
+      return 'Link';
+    }
+  }
+
+  function parseYouTubeEmbed(url, autoPlay) {
+    try {
+      const u = new URL(url);
+      const host = u.hostname.replace(/^www\./, '').toLowerCase();
+      const ap = autoPlay ? '1' : '0';
       let id = '';
       if (host === 'youtu.be') {
         id = u.pathname.slice(1).split('/')[0];
@@ -1199,12 +1880,36 @@
         else if (u.pathname.startsWith('/live/')) id = u.pathname.split('/')[2] || '';
         else if (u.pathname.startsWith('/shorts/')) id = u.pathname.split('/')[2] || '';
       }
-      if (id && /^[a-zA-Z0-9_-]{6,20}$/.test(id)) {
-        return `https://www.youtube.com/embed/${id}?rel=0`;
-      }
       const list = u.searchParams.get('list');
+      if (id && /^[a-zA-Z0-9_-]{6,20}$/.test(id)) {
+        const params = new URLSearchParams({
+          rel: '0',
+          autoplay: ap,
+          playsinline: '1',
+          modestbranding: '1'
+        });
+        if (list) params.set('list', list);
+        return `https://www.youtube-nocookie.com/embed/${id}?${params.toString()}`;
+      }
       if (host.endsWith('youtube.com') && list) {
-        return `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(list)}`;
+        return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&autoplay=${ap}&rel=0`;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  function parseSpotifyEmbed(url) {
+    try {
+      const u = new URL(url);
+      const host = u.hostname.replace(/^www\./, '').toLowerCase();
+      if (host !== 'open.spotify.com') return null;
+      const parts = u.pathname.split('/').filter(Boolean);
+      const allowed = ['track', 'album', 'playlist', 'episode', 'show'];
+      const idx = parts.findIndex((p) => allowed.includes(p));
+      if (idx >= 0 && parts[idx + 1]) {
+        return `https://open.spotify.com/embed/${parts[idx]}/${parts[idx + 1]}?utm_source=generator&theme=0`;
       }
     } catch {
       return null;
@@ -1214,47 +1919,65 @@
 
   function isSoundCloudUrl(url) {
     try {
-      const host = new URL(url).hostname.replace(/^www\./, '');
+      const host = new URL(url).hostname.replace(/^www\./, '').toLowerCase();
       return host === 'soundcloud.com' || host.endsWith('.soundcloud.com');
     } catch {
       return false;
     }
   }
 
-  function loadExternalUrl(url, autoPlay = false) {
-    const clean = (url || '').trim();
+  function loadExternalUrl(rawUrl, autoPlay = false) {
+    const clean = normalizeUrl(rawUrl);
     extAudio.pause();
     extIframeWrap.innerHTML = '';
     extAudioBox.hidden = true;
     extIframeBox.hidden = true;
     extAudioStatus.textContent = '';
+    extIframeNote.textContent = '';
 
     if (!clean) {
       extAudio.removeAttribute('src');
       return;
     }
 
-    const ytEmbed = parseYouTubeEmbed(clean);
+    const ytEmbed = parseYouTubeEmbed(clean, autoPlay);
     if (ytEmbed) {
       const iframe = document.createElement('iframe');
       iframe.src = ytEmbed;
-      iframe.height = '185';
-      iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+      iframe.height = '200';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       iframe.allowFullscreen = true;
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
       iframe.title = 'YouTube Player';
       extIframeWrap.appendChild(iframe);
       extIframeBox.hidden = false;
+      extIframeNote.textContent = 'Đang nhúng qua YouTube chế độ riêng tư (youtube-nocookie). Lưu ý: Trình duyệt không cho phép web chặn quảng cáo bên trong iframe của YouTube và có thể tạm dừng khi tắt màn hình điện thoại.';
+      return;
+    }
+
+    const spEmbed = parseSpotifyEmbed(clean);
+    if (spEmbed) {
+      const iframe = document.createElement('iframe');
+      iframe.src = spEmbed;
+      iframe.height = '152';
+      iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      iframe.loading = 'lazy';
+      iframe.title = 'Spotify Player';
+      extIframeWrap.appendChild(iframe);
+      extIframeBox.hidden = false;
+      extIframeNote.textContent = 'Đã nhúng trình phát Spotify chính thức. Bấm Play trên khung nếu trình duyệt chặn tự phát.';
       return;
     }
 
     if (isSoundCloudUrl(clean)) {
       const iframe = document.createElement('iframe');
-      iframe.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(clean)}&color=%23e87a5d&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false`;
+      iframe.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(clean)}&color=%23ef8354&auto_play=${autoPlay ? 'true' : 'false'}&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false`;
       iframe.height = '166';
       iframe.allow = 'autoplay';
       iframe.title = 'SoundCloud Player';
       extIframeWrap.appendChild(iframe);
       extIframeBox.hidden = false;
+      extIframeNote.textContent = 'Đã nhúng SoundCloud. Lưu ý: Nếu bạn dùng link rút gọn (on.soundcloud.com), hãy mở ra và dán link soundcloud.com đầy đủ để trình phát hoạt động ổn định.';
       return;
     }
 
@@ -1262,24 +1985,93 @@
     extAudio.volume = Math.max(0, Math.min(1, state.audio.extVol / 100));
     extAudioBox.hidden = false;
     extPlayPauseBtn.textContent = 'Phát';
-    extAudioStatus.textContent = 'Sẵn sàng phát âm thanh trực tiếp.';
+    extAudioStatus.textContent = 'Sẵn sàng phát âm thanh trực tiếp (hỗ trợ lặp nền khi khóa màn hình).';
     if (autoPlay) {
       extAudio.play().then(() => {
         extPlayPauseBtn.textContent = 'Tạm dừng';
         extAudioStatus.textContent = 'Đang phát lặp lại.';
       }).catch(() => {
-        extAudioStatus.textContent = 'Không thể tự phát. Bấm "Phát" hoặc kiểm tra lại URL/CORS.';
+        extAudioStatus.textContent = 'Không tự phát được. Bấm "Phát" hoặc kiểm tra xem link có phải file âm thanh/stream trực tiếp không.';
       });
     }
   }
 
+  function renderSavedLinks() {
+    savedLinksEl.innerHTML = '';
+    state.audio.savedLinks.forEach((item) => {
+      const row = document.createElement('div');
+      row.className = 'saved-link-item';
+
+      const badge = document.createElement('span');
+      badge.className = 'badge-type';
+      badge.textContent = item.type || classifyLink(item.url);
+
+      const nameBtn = document.createElement('button');
+      nameBtn.type = 'button';
+      nameBtn.className = 'saved-link-name';
+      nameBtn.textContent = item.label || item.url;
+      nameBtn.title = item.url;
+      nameBtn.addEventListener('click', () => {
+        extUrlInput.value = item.url;
+        state.audio.extUrl = item.url;
+        saveState();
+        loadExternalUrl(item.url, true);
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'icon-del';
+      delBtn.setAttribute('aria-label', 'Xóa link đã lưu');
+      delBtn.textContent = '×';
+      delBtn.addEventListener('click', () => {
+        state.audio.savedLinks = state.audio.savedLinks.filter((x) => x.id !== item.id);
+        saveState();
+        renderSavedLinks();
+      });
+
+      row.append(badge, nameBtn, delBtn);
+      savedLinksEl.appendChild(row);
+    });
+  }
+
   extForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    const url = extUrlInput.value.trim();
+    const url = normalizeUrl(extUrlInput.value);
     if (!url) return;
+    extUrlInput.value = url;
     state.audio.extUrl = url;
     saveState();
+    ensureAudioCtx();
     loadExternalUrl(url, true);
+  });
+
+  extSaveBtn.addEventListener('click', () => {
+    const url = normalizeUrl(extUrlInput.value);
+    if (!url) {
+      showStatus('Dán một đường dẫn trước khi bấm Lưu.');
+      return;
+    }
+    if (state.audio.savedLinks.some((x) => x.url === url)) {
+      showStatus('Link này đã có trong danh sách lưu.');
+      return;
+    }
+    const type = classifyLink(url);
+    let label = url;
+    try {
+      const u = new URL(url);
+      label = u.hostname.replace(/^www\./, '') + (u.pathname !== '/' ? u.pathname : '');
+    } catch {
+      label = url;
+    }
+    state.audio.savedLinks.unshift({
+      id: Date.now() + Math.random().toString(36).slice(2, 6),
+      url,
+      label,
+      type
+    });
+    saveState();
+    renderSavedLinks();
+    showStatus('Đã lưu link vào danh sách phát nhanh.');
   });
 
   extClearBtn.addEventListener('click', () => {
@@ -1296,7 +2088,7 @@
         extPlayPauseBtn.textContent = 'Tạm dừng';
         extAudioStatus.textContent = 'Đang phát lặp lại.';
       }).catch(() => {
-        extAudioStatus.textContent = 'Không phát được link này (lỗi CORS hoặc định dạng).';
+        extAudioStatus.textContent = 'Không phát được link này (lỗi CORS, link hết hạn hoặc sai định dạng).';
       });
     } else {
       extAudio.pause();
@@ -1329,6 +2121,9 @@
       navigator.mediaSession.setActionHandler('pause', () => {
         if (state.isRunning) pauseTimer();
       });
+      navigator.mediaSession.setActionHandler('nexttrack', () => {
+        advancePhase(false);
+      });
     } catch {
       // Unsupported handlers
     }
@@ -1337,13 +2132,13 @@
   function updateMediaSession(remMs) {
     if (!('mediaSession' in navigator)) return;
     const label = MODE_LABELS[state.mode];
-    const timeStr = formatTime(remMs);
+    const timeStr = formatClock(remMs);
     const statusStr = state.isRunning ? `Đang chạy · ${timeStr}` : `Tạm dừng · ${timeStr}`;
     try {
       if (typeof MediaMetadata !== 'undefined') {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: `${timeStr} - ${label}`,
-          artist: 'Pomodoro Focus',
+          artist: 'Pomodoro Focus Studio',
           album: statusStr
         });
       }
@@ -1428,7 +2223,7 @@
       try {
         new Notification(title, { body });
       } catch {
-        // Ignore on mobile contexts requiring ServiceWorker
+        // Ignore on contexts requiring ServiceWorker
       }
     }
   }
@@ -1446,40 +2241,43 @@
     const accent = MODE_COLORS[state.mode];
     const total = currentDurationMs();
     const frac = Math.max(0, Math.min(1, 1 - remMs / total));
+    const timeStr = formatClock(remMs);
 
-    pipCtx.fillStyle = '#0d0f12';
+    pipCtx.fillStyle = '#0c0e12';
     pipCtx.fillRect(0, 0, w, h);
 
-    // Subtle progress bar at bottom
     pipCtx.fillStyle = '#1f2530';
     pipCtx.fillRect(0, h - 10, w, 10);
     pipCtx.fillStyle = accent;
     pipCtx.fillRect(0, h - 10, w * frac, 10);
 
-    // Mode label
     pipCtx.fillStyle = accent;
-    pipCtx.font = '600 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    pipCtx.font = '700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     pipCtx.textAlign = 'center';
-    pipCtx.fillText(MODE_LABELS[state.mode].toUpperCase(), w / 2, 58);
+    pipCtx.fillText(MODE_LABELS[state.mode].toUpperCase(), w / 2, 54);
 
-    // Time
-    pipCtx.fillStyle = '#edf1f7';
-    pipCtx.font = '700 74px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    pipCtx.fillText(formatTime(remMs), w / 2, 134);
+    pipCtx.fillStyle = '#f0f3f8';
+    pipCtx.font = timeStr.length > 5
+      ? '700 62px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+      : '700 78px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    pipCtx.fillText(timeStr, w / 2, 134);
 
-    // Status
-    pipCtx.fillStyle = '#8a94a6';
+    pipCtx.fillStyle = '#98a2b3';
     pipCtx.font = '500 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    pipCtx.fillText(state.isRunning ? 'Đang chạy' : 'Tạm dừng', w / 2, 174);
+    pipCtx.fillText(state.isRunning ? 'Đang chạy' : 'Tạm dừng', w / 2, 176);
   }
 
   function updatePip(remMs) {
+    const timeStr = formatClock(remMs);
     if (docPipWin && !docPipWin.closed) {
       if (docPipModeEl) {
         docPipModeEl.textContent = MODE_LABELS[state.mode];
         docPipModeEl.style.color = MODE_COLORS[state.mode];
       }
-      if (docPipTimeEl) docPipTimeEl.textContent = formatTime(remMs);
+      if (docPipTimeEl) {
+        docPipTimeEl.textContent = timeStr;
+        docPipTimeEl.style.fontSize = timeStr.length > 5 ? '38px' : '48px';
+      }
       if (docPipBtnEl) {
         docPipBtnEl.textContent = state.isRunning ? 'Tạm dừng' : 'Bắt đầu';
         docPipBtnEl.style.background = MODE_COLORS[state.mode];
@@ -1497,7 +2295,6 @@
   });
 
   pipBtn.addEventListener('click', async () => {
-    // Close if already open
     if (docPipWin && !docPipWin.closed) {
       docPipWin.close();
       return;
@@ -1507,24 +2304,23 @@
       return;
     }
 
-    // 1. Document Picture-in-Picture API
     if ('documentPictureInPicture' in window) {
       try {
         docPipWin = await window.documentPictureInPicture.requestWindow({
-          width: 260,
-          height: 185
+          width: 280,
+          height: 190
         });
         const d = docPipWin.document;
-        d.body.style.cssText = 'margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0d0f12;color:#edf1f7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;user-select:none;';
+        d.body.style.cssText = 'margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0c0e12;color:#f0f3f8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;user-select:none;';
 
         docPipModeEl = d.createElement('div');
-        docPipModeEl.style.cssText = 'font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;';
+        docPipModeEl.style.cssText = 'font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;';
 
         docPipTimeEl = d.createElement('div');
         docPipTimeEl.style.cssText = 'font-size:48px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;';
 
         docPipBtnEl = d.createElement('button');
-        docPipBtnEl.style.cssText = 'margin-top:4px;border:none;border-radius:8px;padding:7px 18px;font-size:13px;font-weight:600;color:#0d0f12;cursor:pointer;';
+        docPipBtnEl.style.cssText = 'margin-top:4px;border:none;border-radius:8px;padding:7px 20px;font-size:13px;font-weight:700;color:#0c0e12;cursor:pointer;';
         docPipBtnEl.addEventListener('click', () => {
           if (state.isRunning) pauseTimer();
           else startTimer();
@@ -1547,7 +2343,6 @@
       }
     }
 
-    // 2. Fallback: Canvas -> Video PiP
     if (document.pictureInPictureEnabled && typeof pipCanvas.captureStream === 'function') {
       try {
         drawPipCanvas(getRemainingMs());
@@ -1568,6 +2363,12 @@
   });
 
   // ===== Timer Logic (Drift-Proof via Date.now()) =====
+  function renderDurationHints() {
+    durFocusHint.textContent = formatMinutesShort(state.durations.focus);
+    durShortHint.textContent = formatMinutesShort(state.durations.short);
+    durLongHint.textContent = formatMinutesShort(state.durations.long);
+  }
+
   function renderCycleDots() {
     cycleDots.innerHTML = '';
     for (let i = 0; i < 4; i++) {
@@ -1582,19 +2383,26 @@
   function renderStats() {
     ensureTodayStats();
     statSessions.textContent = String(state.stats.sessions);
-    statMinutes.textContent = String(state.stats.minutes);
+    statTime.textContent = formatStatsTime(state.stats.minutes);
   }
 
   function renderTimer() {
     const remMs = getRemainingMs();
     const totalMs = currentDurationMs();
-    const formatted = formatTime(remMs);
+    const formatted = formatClock(remMs);
     const label = MODE_LABELS[state.mode];
 
     document.body.dataset.mode = state.mode;
     modeBadge.textContent = label;
     timeDisplay.textContent = formatted;
+    timeDisplay.classList.toggle('long-format', formatted.length > 5);
     document.title = `${formatted} - ${label}`;
+
+    if (state.isRunning && state.endTime !== null) {
+      endAtLabel.textContent = `Xong lúc ${formatClockAt(state.endTime)}`;
+    } else {
+      endAtLabel.textContent = '';
+    }
 
     const ratio = totalMs > 0 ? Math.max(0, Math.min(1, remMs / totalMs)) : 0;
     ringProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - ratio));
@@ -1616,15 +2424,14 @@
     ensureAudioCtx();
     if (state.audio.rainOn) applyRainAudio();
     if (state.audio.brownOn) applyBrownAudio();
+    if (state.audio.windOn) applyWindAudio();
 
     if ('Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission().then(updateNotifBtn).catch(() => {});
     }
 
     const rem = getRemainingMs();
-    if (rem <= 0) {
-      state.remainingMs = currentDurationMs();
-    }
+    if (rem <= 0) state.remainingMs = currentDurationMs();
     state.isRunning = true;
     state.endTime = Date.now() + state.remainingMs;
     saveState();
@@ -1671,20 +2478,20 @@
         state.cyclesDone = 0;
         switchMode('long', false);
         if (completed) {
-          sendNotification('Hoàn thành 4 phiên tập trung!', `Đến giờ nghỉ dài ${state.durations.long} phút.`);
+          sendNotification('Hoàn thành 4 phiên tập trung!', `Đến giờ nghỉ dài ${formatMinutesShort(state.durations.long)}.`);
           showStatus('Hoàn thành 4 chu kỳ! Chuyển sang Nghỉ dài.');
         }
       } else {
         switchMode('short', false);
         if (completed) {
-          sendNotification('Hết phiên tập trung!', `Nghỉ ngắn ${state.durations.short} phút nhé.`);
+          sendNotification('Hết phiên tập trung!', `Nghỉ ngắn ${formatMinutesShort(state.durations.short)} nhé.`);
           showStatus('Đã cộng vào thống kê hôm nay. Chuyển sang Nghỉ ngắn.');
         }
       }
     } else {
       if (completed) {
         playChime(false);
-        sendNotification('Hết giờ nghỉ!', `Quay lại tập trung ${state.durations.focus} phút.`);
+        sendNotification('Hết giờ nghỉ!', `Quay lại tập trung ${formatMinutesShort(state.durations.focus)}.`);
         showStatus('Hết giờ nghỉ! Sẵn sàng cho phiên tập trung mới.');
       }
       switchMode('focus', false);
@@ -1711,10 +2518,7 @@
   });
 
   resetBtn.addEventListener('click', resetTimer);
-
-  skipBtn.addEventListener('click', () => {
-    advancePhase(false);
-  });
+  skipBtn.addEventListener('click', () => advancePhase(false));
 
   modeTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
@@ -1723,25 +2527,50 @@
     });
   });
 
-  function bindDurationInput(input, modeKey, min, max) {
-    input.value = String(state.durations[modeKey]);
-    input.addEventListener('change', () => {
-      let val = parseInt(input.value, 10);
-      if (Number.isNaN(val)) val = defaultState().durations[modeKey];
-      val = Math.max(min, Math.min(max, val));
-      input.value = String(val);
-      state.durations[modeKey] = val;
-      if (state.mode === modeKey && !state.isRunning) {
-        state.remainingMs = val * 60 * 1000;
-      }
-      saveState();
-      renderTimer();
-    });
+  function setDurationForMode(modeKey, rawVal) {
+    let val = parseInt(rawVal, 10);
+    if (Number.isNaN(val)) val = defaultState().durations[modeKey];
+    val = Math.max(1, Math.min(MAX_MINUTES, val));
+    state.durations[modeKey] = val;
+    if (modeKey === 'focus') durFocus.value = String(val);
+    if (modeKey === 'short') durShort.value = String(val);
+    if (modeKey === 'long') durLong.value = String(val);
+    if (state.mode === modeKey && !state.isRunning) {
+      state.remainingMs = val * 60 * 1000;
+    }
+    saveState();
+    renderDurationHints();
+    renderTimer();
   }
 
-  bindDurationInput(durFocus, 'focus', 1, 180);
-  bindDurationInput(durShort, 'short', 1, 60);
-  bindDurationInput(durLong, 'long', 1, 90);
+  durFocus.value = String(state.durations.focus);
+  durShort.value = String(state.durations.short);
+  durLong.value = String(state.durations.long);
+  durFocus.addEventListener('change', () => setDurationForMode('focus', durFocus.value));
+  durShort.addEventListener('change', () => setDurationForMode('short', durShort.value));
+  durLong.addEventListener('change', () => setDurationForMode('long', durLong.value));
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mins = Number(btn.dataset.preset);
+      setDurationForMode('focus', mins);
+      if (state.mode !== 'focus') switchMode('focus');
+      showStatus(`Đã đặt thời gian tập trung: ${formatMinutesShort(mins)}.`);
+    });
+  });
+
+  // ===== Keyboard Shortcuts =====
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (state.isRunning) pauseTimer();
+      else startTimer();
+    } else if (e.key === 'r' || e.key === 'R') {
+      resetTimer();
+    }
+  });
 
   // ===== Mini To-do =====
   function renderTodos() {
@@ -1749,6 +2578,7 @@
     const doneCount = state.todos.filter((t) => t.done).length;
     todoCount.textContent = `${doneCount}/${state.todos.length}`;
     todoEmpty.style.display = state.todos.length ? 'none' : 'block';
+    todoClearDoneBtn.hidden = doneCount === 0;
 
     state.todos.forEach((item) => {
       const li = document.createElement('li');
@@ -1770,7 +2600,7 @@
 
       const del = document.createElement('button');
       del.type = 'button';
-      del.className = 'todo-del';
+      del.className = 'icon-del';
       del.setAttribute('aria-label', 'Xóa việc');
       del.textContent = '×';
       del.addEventListener('click', () => {
@@ -1798,6 +2628,12 @@
     renderTodos();
   });
 
+  todoClearDoneBtn.addEventListener('click', () => {
+    state.todos = state.todos.filter((t) => !t.done);
+    saveState();
+    renderTodos();
+  });
+
   // ===== Visibility & Init =====
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
@@ -1806,23 +2642,22 @@
     }
   });
 
-  // Initial sync
   setupMediaSessionHandlers();
   updateNotifBtn();
+  renderDurationHints();
   renderStats();
   renderAudioUI();
+  renderSavedLinks();
   renderTodos();
+  renderWallpaper();
 
   if (state.audio.extUrl) {
     extUrlInput.value = state.audio.extUrl;
     loadExternalUrl(state.audio.extUrl, false);
   }
 
-  // Reconcile persisted running timer immediately
-  if (state.isRunning && state.endTime !== null) {
-    if (state.endTime - Date.now() <= 0) {
-      advancePhase(true);
-    }
+  if (state.isRunning && state.endTime !== null && state.endTime - Date.now() <= 0) {
+    advancePhase(true);
   }
   renderTimer();
 
